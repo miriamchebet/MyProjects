@@ -1,0 +1,79 @@
+﻿@model IEnumerable<EMS.Models.Estate.Ownership>
+
+@{
+    ViewData["Title"] = "Home Owners";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title">@ViewData["Title"]</h3>
+                <a asp-action="Create" asp-route-id="@ViewBag.Id" class="btn btn-primary btn-sm float-right"><i class="fas fa-plus"></i> Add House Unit</a>
+            </div>
+
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Homeowner)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.HouseUnit)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.OwnershipType)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.OwnershipPercentage)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.IsOccupant)
+                            </th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Homeowner.FullName)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.HouseUnit.UnitNumber)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.OwnershipType)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.OwnershipPercentage)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.IsOccupant)
+                                </td>
+                                <td>
+                                    @Html.ActionLink("Edit", "Edit","Ownership", new {ho=item.HomeownerId,hu=item.HouseUnitId },null) |
+                                    @Html.ActionLink("Details", "Details", new { /* id=item.PrimaryKey */ }) |
+                                    @Html.ActionLink("Delete", "Delete", new { /* id=item.PrimaryKey */ })
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+            </div>
+            <!-- /.card-body -->
+            <div class="card-footer clearfix">
+                <ul class="pagination pagination-sm m-0 float-end">
+                    <li class="page-item"><a class="page-link" href="#">&laquo;</a></li>
+                    <li class="page-item"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    <li class="page-item"><a class="page-link" href="#">&raquo;</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,18 @@
+@{
+    //Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@* _UnitResidentSearch.cshtml *@
+<form asp-controller="Common" asp-action="Search" method="get" class="form-inline mb-3">
+    <div class="input-group w-100">
+        <input type="text" name="q" class="form-control" placeholder="Search Unit, Block, Name, or ID..." required />
+        <div class="input-group-append">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </div>
+    </div>
+</form>
+
+<div id="unit-search-results">
+    @* Result placeholder *@
+</div>

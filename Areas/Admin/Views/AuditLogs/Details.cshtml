@@ -1,0 +1,39 @@
+﻿@model EMS.Services.Audit.AuditLogViewModel
+
+@{
+    ViewData["Title"] = "Audit Log Details";
+}
+
+<h3>Audit Details</h3>
+
+<p>
+    <strong>User:</strong> @Model.Log.UserName<br />
+    <strong>Action:</strong> @Model.Log.ActionType<br />
+    <strong>Table:</strong> @Model.Log.TableName<br />
+    <strong>Record ID:</strong> @Model.Log.RecordId<br />
+    <strong>Date:</strong> @Model.Log.Timestamp.ToLocalTime()
+</p>
+
+<h4>Changes</h4>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Field</th>
+            <th>Old Value</th>
+            <th>New Value</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var change in Model.Changes)
+    {
+        <tr>
+            <td>@change.PropertyName</td>
+            <td>@change.Original</td>
+            <td>@change.Current</td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<a asp-action="Index" class="btn btn-secondary">Back to List</a>

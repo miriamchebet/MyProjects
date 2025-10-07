@@ -1,0 +1,55 @@
+﻿@model EMS.Models.Estate.Ownership
+
+@{
+    ViewData["Title"] = "Edit House Ownership for "+ Model.Homeowner.FullName;
+}
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card card-primary card-outline mb-4">
+            <div class="card-header">
+                <div class="card-title">
+                    @ViewData["Title"]
+
+                </div>
+            </div>
+            <form asp-action="Edit">
+                <!--begin::Body-->
+                <div class="card-body">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <input type="hidden" asp-for="HomeownerId" />
+                    <input type="hidden" asp-for="HouseUnitId" />
+                    <div class="form-group">
+                        <label asp-for="OwnershipType" class="control-label"></label>
+                        <select asp-for="OwnershipType" class="form-control" asp-items="ViewBag.OwnershipTypes"></select>
+                        <span asp-validation-for="OwnershipType" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="OwnershipPercentage" class="control-label"></label>
+                        <input asp-for="OwnershipPercentage" class="form-control" />
+                        <span asp-validation-for="OwnershipPercentage" max="100" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <div class="custom-control custom-checkbox">
+                            <input asp-for="IsOccupant" class="custom-control-input" id="isOccupantCheck" />
+                            <label class="custom-control-label" for="isOccupantCheck">@Html.DisplayNameFor(m => m.IsOccupant)</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary"><i class="la la-check-square-o"></i> Save</button>
+                    <button type="button" class="btn float-right" onclick="location.href='@Url.Action("Index")'">
+                        Cancel
+                    </button>
+                </div>
+                <!--end::Footer-->
+            </form>
+            <!--end::Form-->
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,94 @@
+﻿
+@model EMS.Models.Estate.ViewModels.VehicleViewModel
+
+@{
+    ViewData["Title"] = "Register Vehicle";
+}
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card card-primary">
+            <div class="card-header">
+                <h3 class="card-title">@ViewData["Title"]</h3>
+            </div>
+
+            <form asp-action="Create" method="post">
+                <div class="card-body">
+
+                    <div class="form-group">
+                        <label asp-for="Vehicle.RegistrationNumber"></label>
+                        <input asp-for="Vehicle.RegistrationNumber" class="form-control" placeholder="e.g. KDA 123X" />
+                        <span asp-validation-for="Vehicle.RegistrationNumber" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Vehicle.Make">Make</label>
+                        <select asp-for="Vehicle.Make" class="form-control" asp-items="Model.Makes" id="Vehicle_Make">
+                            <option value="">-- Select Make --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Vehicle.Model">Model</label>
+                        <select asp-for="Vehicle.Model" class="form-control" asp-items="Model.Models" id="Vehicle_Model">
+                            <option value="">-- Select Model --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Vehicle.Color">Color</label>
+                        <select asp-for="Vehicle.Color" class="form-control" asp-items="Model.Colors">
+                            <option value="">-- Select Color --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Vehicle.HouseUnitId">House Unit</label>
+                        <select asp-for="Vehicle.HouseUnitId" class="form-control" asp-items="ViewBag.HouseUnits">
+                            <option value="">-- Select House Unit --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Vehicle.OwnerResidentId">Resident (Optional)</label>
+                        <select asp-for="Vehicle.OwnerResidentId" class="form-control" asp-items="ViewBag.Residents">
+                            <option value="">-- Select Resident --</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#Vehicle_Make').change(function () {
+                var selectedMake = $(this).val();
+                var modelSelect = $('#Vehicle_Model');
+
+                if (selectedMake) {
+                    $.get('/Estate/Vehicles/GetModelsByMake', { make: selectedMake }, function (data) {
+                        modelSelect.empty();
+                        modelSelect.append($('<option>').val('').text('-- Select Model --'));
+                        $.each(data, function (index, value) {
+                            modelSelect.append($('<option>').val(value).text(value));
+                        });
+                    });
+                } else {
+                    modelSelect.empty();
+                    modelSelect.append($('<option>').val('').text('-- Select Model --'));
+                }
+            });
+        });
+    </script>
+}

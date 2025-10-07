@@ -1,0 +1,71 @@
+﻿@model IEnumerable<EMS.Models.Admin.AuditLog>
+
+@{
+    ViewData["Title"] = "Audit Logs";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Audit Log Records</h3>
+    </div>
+    <div class="card-body p-2">
+        <form method="get" class="form-inline mb-3">
+            <input type="text" name="user" value="@Context.Request.Query[" user"]" class="form-control mr-2" placeholder="User" />
+
+            <select name="actionType" class="form-control mr-2">
+                <option value="">All Actions</option>
+                @foreach (var act in ViewBag.Actions)
+                {
+                            <option value="@act" selected="@((string)Context.Request.Query["action"] == act)">
+                        @act
+                    </option>
+                }
+            </select>
+
+            <select name="table" class="form-control mr-2">
+                <option value="">All Tables</option>
+                @foreach (var tbl in ViewBag.Tables as List<string>)
+                {
+                            <option value="@tbl" selected="@((string)Context.Request.Query["table"] == tbl)">
+                        @tbl
+                    </option>
+                }
+            </select>
+
+            <input type="date" name="date" value="@Context.Request.Query["date"]" class="form-control mr-2" />
+
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="@Url.Action("Index")" class="btn btn-outline-secondary ml-2">Reset</a>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Action</th>
+            <th>User</th>
+            <th>Table</th>
+            <th>Record ID</th>
+            <th>Date</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var log in Model)
+    {
+        <tr>
+            <td>@log.ActionType</td>
+            <td>@log.UserName</td>
+            <td>@log.TableName</td>
+            <td>@log.RecordId</td>
+            <td>@log.Timestamp.ToLocalTime()</td>
+            <td>
+                <a asp-action="Details" asp-route-id="@log.Id" class="btn btn-sm btn-primary">View</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+    </div>
+</div>
+
+

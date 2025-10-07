@@ -1,0 +1,45 @@
+﻿@model EMS.Models.Estate.HouseUnit
+
+@{
+    ViewData["Title"] = "Create Unit";
+}
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card card-primary card-outline mb-4">
+            <div class="card-header">
+                @await Html.PartialAsync("_Alert")
+                <div class="card-title">@ViewData["Title"]</div>
+            </div>
+            <form asp-action="Create">
+                <!--begin::Body-->
+                <div class="card-body">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div class="form-group">
+                        <label asp-for="UnitNumber" class="control-label"></label>
+                        <input asp-for="UnitNumber" class="form-control" />
+                        <span asp-validation-for="UnitNumber" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Block" class="control-label"></label>
+                        <input asp-for="Block" class="form-control" />
+                        <span asp-validation-for="Block" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="card-footer" >
+                    <button type="submit" class="btn btn-primary"><i class="la la-check-square-o"></i> Save</button>
+                    <button type="button" class="btn float-right" onclick="location.href='@Url.Action("Index")'">
+                        Cancel
+                    </button>
+                </div>
+                <!--end::Footer-->
+            </form>
+            <!--end::Form-->
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

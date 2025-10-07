@@ -1,0 +1,137 @@
+﻿<aside class="main-sidebar sidebar-dark-primary elevation-4">
+    <!-- Brand Logo -->
+    <a href="/Home" class="brand-link">
+        <img src="/Images/Logo/brand_logo.jpg"
+             alt="EMS Logo"
+             class="brand-image opacity-75 shadow" />
+        <span class="brand-text font-weight-light">EMS</span>
+    </a>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <!-- User Panel -->
+        <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+            <div class="info">
+                <a href="#" class="d-block">@User.Identity?.Name</a>
+            </div>
+        </div>
+
+        <!-- Sidebar Menu -->
+        <nav class="mt-2">
+            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
+                <li class="nav-item has-treeview">
+                    <a href="/" class="nav-link active">
+                        <i class="nav-icon fas fa-tachometer-alt"></i>
+                        <p>Dashboard
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
+                    </a>                
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="/Home" class="nav-link active">
+                                <i class="nav-icon bi bi-circle"></i>
+                                <p>Estate Dashboard</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/estate/visits/index" class="nav-link">
+                                <i class="nav-icon bi bi-circle"></i>
+                                <p>Visits</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="nav-item has-treeview">
+                    <a href="#" class="nav-link">
+                        <i class="nav-icon fas fa-building"></i>
+                        <p>
+                            Estate
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="/estate/units/index" class="nav-link">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>House Units</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/estate/owners/index" class="nav-link">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Home Owners</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="nav-item has-treeview">
+                    <a href="#" class="nav-link">
+                        <i class="nav-icon fas fa-users"></i>
+                        <p>
+                            HR
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="/HR/Employees" class="nav-link">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Employees</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="nav-item has-treeview">
+                    <a href="#" class="nav-link">
+                        <i class="nav-icon fas fa-money-bill"></i>
+                        <p>
+                            Finance
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="/Finance/Payables" class="nav-link">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Payables</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="nav-item has-treeview">
+                    <a href="#" class="nav-link">
+                        <i class="nav-icon fas fa-user-cog"></i>
+                        <p>
+                            Admin
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="/Admin/Account/Roles" class="nav-link">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>User Roles</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/Admin/Account/Users" class="nav-link">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>System Users</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/Admin/AuditLogs/Index" class="nav-link">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Audit Logs</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</aside>

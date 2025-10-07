@@ -1,0 +1,64 @@
+@using EMS.Models.Estate.ViewModels
+
+@model IEnumerable<UnitSearchViewModel>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-warning">No results found.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead class="thead-dark">
+            <tr>
+                <th>Unit</th>
+                <th>Block</th>
+                <th>Principal Resident</th>
+                <th>National ID</th>
+                <th>Other Residents</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.UnitNumber</td>
+                <td>@item.Block</td>
+                <td>@item.PrincipalResidentName</td>
+                <td>@item.NationalId</td>
+                <td>
+                    @if (item.OtherResidents?.Any() == true)
+                    {
+                        <ul>
+                        @foreach (var r in item.OtherResidents)
+                        {
+                            <li>@r</li>
+                        }
+                        </ul>
+                    }
+                    else
+                    {
+                        <span class="text-muted">None</span>
+                    }
+                </td>
+                <td>
+                    <a asp-controller="Units" asp-action="Details" asp-route-id="@item.HouseUnitId" class="btn btn-sm btn-info">
+                        View Unit
+                    </a>|
+                        <a asp-controller="Visits"
+                           asp-action="Create"
+                           asp-route-houseUnitId="@item.HouseUnitId"
+                           asp-route-residentId="@item.PrincipalResidentId"
+                           class="btn btn-sm btn-success">
+                            Log Visit
+                        </a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
