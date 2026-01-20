@@ -1,72 +1,51 @@
 ﻿@model EMS.Models.Estate.Vehicle
-
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Vehicle Details";
 }
 
-<h1>Details</h1>
+<div class="container py-4">
+    <h3 class="mb-4 fw-bold text-primary">Vehicle Details</h3>
 
-<div>
-    <h4>Vehicle</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.RegistrationNumber)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.RegistrationNumber)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Make)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Make)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Model)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Model)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Color)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Color)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.RegisteredDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.RegisteredDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IsActive)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IsActive)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HouseUnit)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HouseUnit.Id)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.OwnerResident)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.OwnerResident.Id)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.User)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.User.Id)
-        </dd>
-    </dl>
+    <div class="card shadow-sm p-4 mb-4" style="max-width: 600px;">
+        <div class="card-body">
+            <div class="mb-3">
+                <strong>Registration Number:</strong>
+                <span class="ms-2">@Model.RegistrationNumber</span>
+            </div>
+            <div class="mb-3">
+                <strong>Make:</strong>
+                <span class="ms-2">@Model.Make</span>
+            </div>
+            <div class="mb-3">
+                <strong>Model:</strong>
+                <span class="ms-2">@Model.Model</span>
+            </div>
+            <div class="mb-3">
+                <strong>Color:</strong>
+                <span class="ms-2">@Model.Color</span>
+            </div>
+            <div class="mb-3">
+                <strong>Owner:</strong>
+                <span class="ms-2">@Model.OwnerResident?.FullName</span>
+            </div>
+            <div class="mb-3">
+                <strong>Unit:</strong>
+                <span class="ms-2">@Model.HouseUnit?.UnitNumber</span>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-start gap-2 mt-3">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-success">
+                <i class="bi bi-pencil"></i> Edit
+            </a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Delete
+            </a>
+            <a asp-action="Index" asp-route-houseUnitId="@Model.HouseUnitId" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+
+

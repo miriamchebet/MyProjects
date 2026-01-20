@@ -1,0 +1,35 @@
+﻿@model EMS.Models.ViewModels.EditUserViewModel
+
+@{
+    ViewData["Title"] = "Edit User";
+}
+
+<div class="card p-4 shadow-sm mt-4">
+    <h3>Edit User</h3>
+    <form asp-action="EditUser" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="mb-3">
+            <label asp-for="FirstName" class="form-label">First Name</label>
+            <input asp-for="FirstName" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="LastName" class="form-label">Last Name</label>
+            <input asp-for="LastName" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">Email</label>
+            <input asp-for="Email" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Role</label>
+            <select asp-for="NewRole" class="form-select" asp-items="@(new SelectList(Model.AvailableRoles))"></select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Update User</button>
+        <a asp-action="Users" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>

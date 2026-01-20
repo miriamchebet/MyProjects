@@ -1,0 +1,18 @@
+﻿@{
+    ViewData["Title"] = "Pay with Card";
+}
+
+<h2>Card Payment</h2>
+
+<form method="post" asp-action="ProcessCard">
+    <label>Card Number</label>
+    <input type="text" name="cardNumber" class="form-control" required />
+
+    <label>CVV</label>
+    <input type="text" name="cvv" class="form-control" required />
+
+    <label>Amount</label>
+    <input type="number" name="amount" class="form-control" required />
+
+    <button type="submit" class="btn btn-primary mt-3">Pay Now</button>
+</form>

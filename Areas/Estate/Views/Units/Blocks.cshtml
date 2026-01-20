@@ -1,0 +1,53 @@
+﻿@model IEnumerable<dynamic>
+
+@{
+    ViewData["Title"] = "Blocks Overview";
+}
+
+<h2 class="text-primary mb-4">Blocks Overview</h2>
+
+<div class="row">
+    @foreach (var blockGroup in Model)
+    {
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <strong>@blockGroup.Block</strong>
+                    <span class="badge bg-light text-primary">@blockGroup.Units.Count Unit(s)</span>
+                </div>
+
+                <div class="card-body">
+                    @if (blockGroup.Units.Count == 0)
+                    {
+                        <p class="text-muted mb-0">No units available in this block.</p>
+                    }
+                    else
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var unit in blockGroup.Units)
+                            {
+                                <li class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="mb-1 text-primary">Unit @unit.UnitNumber</h6>
+                                            <p class="mb-1">
+                                                <strong>Resident:</strong> @(unit.PrincipalResident?.FullName ?? "Unassigned")
+                                            </p>
+                                            <small class="text-muted">Created: @unit.CreatedDate.ToShortDateString()</small>
+                                        </div>
+                                        <div>
+                                            <a asp-action="Details" asp-route-id="@unit.Id"
+                                               class="btn btn-sm btn-outline-info">
+                                                View
+                                            </a>
+                                        </div>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

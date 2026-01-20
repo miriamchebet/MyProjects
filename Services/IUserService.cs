@@ -14,5 +14,10 @@ namespace EMS.Services
         Task<ApplicationUser?> GetUserByEmailAsync(string email);
         Task<ApplicationUser> GetCurrentUserAsync();
         string GetCurrentUserId();
+        Task AssignRoleAsync(ApplicationUser newUser, string v);
+        Task CreateUserAsync(ApplicationUser newUser, string defaultPassword);
+        Task<bool> AssignRoleToUserAsync(object userId, string v);
+        Task GetUserRolesAsync(ApplicationUser currentUser);
+        Task FindUserByEmailAsync(string principalEmail);
     }
 }

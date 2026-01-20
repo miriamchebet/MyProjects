@@ -1,67 +1,81 @@
-﻿
-@model EMS.Models.Estate.ViewModels.VehicleViewModel
-
+﻿@model EMS.Models.Estate.Vehicle
 @{
     ViewData["Title"] = "Register Vehicle";
 }
 
-<div class="row g-4">
-    <div class="col-md-6">
-        <div class="card card-primary">
-            <div class="card-header">
-                <h3 class="card-title">@ViewData["Title"]</h3>
-            </div>
-
+<div class="container mt-4">
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Register New Vehicle</h4>
+        </div>
+        <div class="card-body">
             <form asp-action="Create" method="post">
-                <div class="card-body">
+                @Html.AntiForgeryToken()
 
-                    <div class="form-group">
-                        <label asp-for="Vehicle.RegistrationNumber"></label>
-                        <input asp-for="Vehicle.RegistrationNumber" class="form-control" placeholder="e.g. KDA 123X" />
-                        <span asp-validation-for="Vehicle.RegistrationNumber" class="text-danger"></span>
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="row g-3">
+                    <!-- Registration Number -->
+                    <div class="col-md-6">
+                        <label asp-for="RegistrationNumber" class="form-label"></label>
+                        <input asp-for="RegistrationNumber" class="form-control" placeholder="e.g. KAA 123A" />
+                        <span asp-validation-for="RegistrationNumber" class="text-danger"></span>
                     </div>
 
-                    <div class="form-group">
-                        <label asp-for="Vehicle.Make">Make</label>
-                        <select asp-for="Vehicle.Make" class="form-control" asp-items="Model.Makes" id="Vehicle_Make">
+                    <!-- Make -->
+                    <div class="col-md-6">
+                        <label asp-for="Make" class="form-label"></label>
+                        <select asp-for="Make" class="form-select" asp-items="ViewBag.Makes">
                             <option value="">-- Select Make --</option>
                         </select>
+                        <span asp-validation-for="Make" class="text-danger"></span>
                     </div>
 
-                    <div class="form-group">
-                        <label asp-for="Vehicle.Model">Model</label>
-                        <select asp-for="Vehicle.Model" class="form-control" asp-items="Model.Models" id="Vehicle_Model">
+                    <!-- Model -->
+                    <div class="col-md-6">
+                        <label asp-for="Model" class="form-label"></label>
+                        <select asp-for="Model" class="form-select" asp-items="ViewBag.Models">
                             <option value="">-- Select Model --</option>
                         </select>
+                        <span asp-validation-for="Model" class="text-danger"></span>
                     </div>
 
-                    <div class="form-group">
-                        <label asp-for="Vehicle.Color">Color</label>
-                        <select asp-for="Vehicle.Color" class="form-control" asp-items="Model.Colors">
+                    <!-- Color -->
+                    <div class="col-md-6">
+                        <label asp-for="Color" class="form-label"></label>
+                        <select asp-for="Color" class="form-select" asp-items="ViewBag.Colors">
                             <option value="">-- Select Color --</option>
                         </select>
+                        <span asp-validation-for="Color" class="text-danger"></span>
                     </div>
 
-                    <div class="form-group">
-                        <label asp-for="Vehicle.HouseUnitId">House Unit</label>
-                        <select asp-for="Vehicle.HouseUnitId" class="form-control" asp-items="ViewBag.HouseUnits">
-                            <option value="">-- Select House Unit --</option>
+                    <!-- House Unit -->
+                    <div class="col-md-6">
+                        <label asp-for="HouseUnitId" class="form-label">House Unit</label>
+                        <select asp-for="HouseUnitId" class="form-select" asp-items="ViewBag.HouseUnitId">
                         </select>
-                    </div>
-                    <div class="form-group">
-                        <label asp-for="Vehicle.OwnerResidentId">Resident (Optional)</label>
-                        <select asp-for="Vehicle.OwnerResidentId" class="form-control" asp-items="ViewBag.Residents">
-                            <option value="">-- Select Resident --</option>
-                        </select>
+                        <span asp-validation-for="HouseUnitId" class="text-danger"></span>
                     </div>
 
+                    <!-- Owner/Resident -->
+                    @if (Model.Id != 0)
+                    {
+                        <div class="col-md-6">
+                            <label asp-for="OwnerResidentId" class="form-label">Owner / Resident</label>
+                            <select asp-for="OwnerResidentId" class="form-select" asp-items="ViewBag.Residents" readonly="readonly">
+                            </select>
+                            <span asp-validation-for="OwnerResidentId" class="text-danger"></span>
+                        </div>
+                    }
                 </div>
 
-                <div class="card-footer">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save"></i> Save
+                <div class="mt-4 d-flex justify-content-between">
+                    <a asp-action="Index" asp-route-id="@Model.HouseUnitId" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Back
+                    </a>
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="bi bi-check-circle"></i> Save Vehicle
                     </button>
-                    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
                 </div>
             </form>
         </div>
@@ -69,26 +83,7 @@
 </div>
 
 @section Scripts {
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script>
-        $(document).ready(function () {
-            $('#Vehicle_Make').change(function () {
-                var selectedMake = $(this).val();
-                var modelSelect = $('#Vehicle_Model');
-
-                if (selectedMake) {
-                    $.get('/Estate/Vehicles/GetModelsByMake', { make: selectedMake }, function (data) {
-                        modelSelect.empty();
-                        modelSelect.append($('<option>').val('').text('-- Select Model --'));
-                        $.each(data, function (index, value) {
-                            modelSelect.append($('<option>').val(value).text(value));
-                        });
-                    });
-                } else {
-                    modelSelect.empty();
-                    modelSelect.append($('<option>').val('').text('-- Select Model --'));
-                }
-            });
-        });
-    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }

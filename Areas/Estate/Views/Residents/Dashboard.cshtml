@@ -1,0 +1,154 @@
+﻿@model EMS.Models.ViewModels.ResidentDashboardViewModel
+
+@{
+    ViewData["Title"] = "Resident Dashboard";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center text-primary mb-4">Welcome, @Model.Resident.FullName</h2>
+
+    <div class="row">
+        <!-- Profile -->
+        <div class="col-md-4 mb-3">
+            <div class="card shadow border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Profile</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Name:</strong> @Model.Resident.FullName</p>
+                    <p><strong>Phone:</strong> @Model.Resident.PhoneNumber</p>
+                    <p><strong>National ID:</strong> @Model.Resident.NationalId</p>
+                    <p><strong>Relationship:</strong> @Model.Resident.Relationship</p>
+                    <a href="@Url.Action("Edit", "Residents", new { id = Model.Resident.Id })" class="btn btn-outline-primary btn-sm">Edit Profile</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- House Unit Info -->
+        <div class="col-md-4 mb-3">
+            <div class="card shadow border-success">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">House Unit</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Unit No:</strong> @Model.HouseUnit.UnitNumber</p>
+                    <p><strong>Block:</strong> @Model.HouseUnit.Blocks?.Name</p>
+                    @* <p><strong>Status:</strong> @Model.HouseUnit.Status</p> *@
+                    <a href="@Url.Action("Details", "Units", new { id = Model.HouseUnit.Id })" class="btn btn-outline-success btn-sm">View Details</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="col-md-4 mb-3">
+            <div class="card shadow border-info">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Notifications</h5>
+                </div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var n in Model.Notifications)
+                    {
+                        <li class="list-group-item">
+                            <strong>@n.Title</strong><br />
+                            <small class="text-muted">@n.SentOn.ToString("g")</small>
+                            <p>@n.Message</p>
+                        </li>
+                    }
+                    @if (!Model.Notifications.Any())
+                    {
+                        <li class="list-group-item text-muted">No notifications</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <!-- Pending Payments -->
+        <div class="col-md-6 mb-3">
+            <div class="card shadow border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">Pending Payments</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.PendingPayments.Any())
+                    {
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Invoice</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var p in Model.PendingPayments)
+                                {
+                                    <tr>
+                                        <td>@p.Type</td>
+                                        <td>@p.Amount.ToString("C")</td>
+                                        <td>@p.BillingDate</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No pending payments.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Visitors -->
+        <div class="col-md-6 mb-3">
+            <div class="card shadow border-secondary">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Recent Visitors</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentVisitors.Any())
+                    {
+                        <ul class="list-group">
+                            @foreach (var v in Model.RecentVisitors)
+                            {
+                                <li class="list-group-item">
+                                    <strong>@v.VisitorName</strong> - @v.ReasonForVisit<br />
+                                    <small class="text-muted">In: @v.TimeIn?.ToString("g")</small>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No recent visitors.</p>
+                    }
+
+                    <a href="@Url.Action("Create", "Visits", new { area = "Estate" })" class="btn btn-outline-secondary btn-sm mt-2">
+                        Pre-register Visitor
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Maintenance Request -->
+    <div class="row mt-3">
+        <div class="col-md-12">
+            <div class="card shadow border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Report an Issue</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-area="Estate" asp-controller="Maintenance" asp-action="Create" method="post">
+                        <div class="mb-2">
+                            <textarea class="form-control" name="Description" rows="3" placeholder="Describe your issue here..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-danger">Submit Request</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

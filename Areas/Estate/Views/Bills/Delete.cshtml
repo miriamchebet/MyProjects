@@ -1,0 +1,17 @@
+﻿@model EMS.Models.Estate.Bills
+
+<h2>Delete Bill</h2>
+
+<p>Are you sure you want to delete this bill?</p>
+
+<table class="table">
+    <tr><th>Resident</th><td>@Model.Resident?.FullName</td></tr>
+    <tr><th>Type</th><td>@Model.Type</td></tr>
+    <tr><th>Amount</th><td>@Model.Amount</td></tr>
+</table>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

@@ -1,0 +1,34 @@
+﻿@model List<Dictionary<string,string>>
+
+<h2> Requests </h2>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+             <th>House Unit</th> 
+            <th>Description</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (Model != null)
+        {
+            foreach (var req in Model)
+            {
+                <tr>
+                    @* <td>@req["House"]</td> *@
+                    <td>@req["HouseUnit"]</td>
+                    <td>@req["Description"]</td>
+                    <td><b>@req["Status"]</b></td>
+                    <td>
+                        <a asp-action="Approve" asp-route-id="@req["Id"]" class="btn btn-success btn-sm">Approve</a>
+                        <a asp-action="Reject" asp-route-id="@req["Id"]" class="btn btn-danger btn-sm">Reject</a>
+                        <a asp-action="Complete" asp-route-id="@req["Id"]" class="btn btn-info btn-sm">Complete</a>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

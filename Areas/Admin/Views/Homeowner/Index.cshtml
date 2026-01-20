@@ -1,0 +1,53 @@
+﻿@model IEnumerable<EMS.Models.Estate.Homeowner>
+@{
+    ViewData["Title"] = "Homeowner Registry";
+}
+
+<h2>Homeowner Registry (KYC)</h2>
+
+<a asp-action="Create" class="btn btn-primary mb-3">+ Add New Homeowner</a>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Full Name</th>
+            <th>National ID</th>
+            <th>Phone</th>
+            <th>Email</th>
+            <th>Date of Birth</th>
+            <th>Created Date</th>
+            <th>Created By</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var h in Model)
+        {
+            <tr>
+                <td>@h.Id</td>
+                <td>@h.FullName</td>
+                <td>@h.NationalId</td>
+                <td>@h.PhoneNumber</td>
+                <td>@h.Email</td>
+                <td>@h.DateOfBirth?.ToString("dd/MM/yyyy")</td>
+                <td>@h.CreatedDate.ToString("dd/MM/yyyy")</td>
+                <td>@h.AppUser?.UserName</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-sm btn-warning">Edit</a>
+                    <form asp-action="Delete" asp-route-id="@h.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-danger"
+                                onclick="return confirm('Are you sure you want to delete this homeowner?')">
+                            Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

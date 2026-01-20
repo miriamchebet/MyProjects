@@ -1,0 +1,16 @@
+﻿@model EMS.Models.Estate.Block
+
+@{
+    ViewData["Title"] = "Delete Block";
+}
+
+<div class="container py-4">
+    <h2 class="text-danger mb-4">Delete Block</h2>
+    <h4>Are you sure you want to delete <strong>@Model.Name</strong>?</h4>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Delete</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>

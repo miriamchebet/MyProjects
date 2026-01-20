@@ -1,0 +1,29 @@
+﻿@{
+    ViewData["Title"] = "M-Pesa Payment";
+}
+
+<div class="container mt-5">
+    <div class="card shadow-sm">
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0">Pay with M-Pesa</h4>
+        </div>
+
+        <div class="card-body">
+            <p class="lead">Enter your M-Pesa phone number to proceed with payment.</p>
+
+            <form asp-action="ProcessMpesa" asp-controller="Utilities" asp-area="Estate" method="post">
+                <div class="form-group mb-3">
+                    <label>Phone Number (07XXXXXXXX)</label>
+                    <input type="text" name="phone" class="form-control" placeholder="Enter phone number" required />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label>Amount</label>
+                    <input type="number" name="amount" class="form-control" value="@ViewBag.Amount" required />
+                </div>
+
+                <button type="submit" class="btn btn-success btn-lg">Send STK Push</button>
+            </form>
+        </div>
+    </div>
+</div>

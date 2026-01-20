@@ -1,0 +1,15 @@
+﻿@model EMS.Models.Estate.Bills
+
+<h2>Bill Details</h2>
+
+<table class="table">
+    <tr><th>Resident</th><td>@Model.Resident?.FullName</td></tr>
+    <tr><th>Type</th><td>@Model.Type</td></tr>
+    <tr><th>Amount</th><td>@Model.Amount</td></tr>
+    <tr><th>Due Date</th><td>@Model.DueDate.ToShortDateString()</td></tr>
+    <tr><th>Status</th><td>@Model.Status</td></tr>
+    <tr><th>Description</th><td>@Model.Description</td></tr>
+</table>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+<a asp-action="Index" class="btn btn-secondary">Back</a>

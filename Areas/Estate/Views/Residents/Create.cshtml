@@ -1,73 +1,99 @@
 ﻿@model EMS.Models.Estate.Resident
-
 @{
     ViewData["Title"] = "Add Resident";
+    Layout = "_Layout";
 }
 
-<div class="row g-4">
-    <div class="col-md-6">
-        <div class="card card-primary card-outline mb-4">
-            <div class="card-header">                
-                @await Html.PartialAsync("_Alert")
-                <div class="card-title">
-                    @ViewData["Title"]
-                </div>
+<h2>Add Resident</h2>
+
+<div class="card mt-3">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <!-- Full Name -->
+            <div class="form-group mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
             </div>
-            <form asp-action="Create">
-                <!--begin::Body-->
-                <div class="card-body">
-                    @Html.AntiForgeryToken()
-                    
-                    <input type="hidden" asp-for="HouseUnitId" />
-                    <div class="form-group">
-                        <label asp-for="FullName" class="control-label"></label>
-                        <input asp-for="FullName" class="form-control" />
-                        <span asp-validation-for="FullName" class="text-danger"></span>
-                    </div>
-                    <div class="form-group">
-                        <label asp-for="Relationship" class="control-label"></label>
-                        <select asp-for="Relationship" asp-items="ViewBag.Relationships"  class="form-control"></select>
-                        <span asp-validation-for="Relationship" class="text-danger"></span>
-                    </div>
-                    <div class="form-group">
-                        <label asp-for="NationalId" class="control-label"></label>
-                        <input asp-for="NationalId" class="form-control" />
-                        <span asp-validation-for="NationalId" class="text-danger"></span>
-                    </div>
-                    <div class="form-group">
-                        <label asp-for="PhoneNumber" class="control-label"></label>
-                        <input asp-for="PhoneNumber" class="form-control" />
-                        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
-                    </div>
-                    <div class="form-group">
-                        <label asp-for="DateOfBirth" class="control-label"></label>
-                        <input asp-for="DateOfBirth" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
-                        <span asp-validation-for="DateOfBirth" class="text-danger"></span>
-                    </div>
-                    <div class="form-group form-check">
-                        <label class="form-check-label">
-                            <input class="form-check-input" asp-for="IsActive" /> @Html.DisplayNameFor(model => model.IsActive)
-                        </label>
-                    </div>
-                    <div class="form-group form-check">
-                        <label class="form-check-label">
-                            <input class="form-check-input" asp-for="IsPrincipal" /> @Html.DisplayNameFor(model => model.IsPrincipal)
-                        </label>
-                    </div>
-                </div>
-                <div class="card-footer">
-                    <button type="submit" class="btn btn-primary"><i class="la la-check-square-o"></i> Save</button>
-                    <button type="button" class="btn float-right" onclick="location.href='@Url.Action("Index")'">
-                        Cancel
-                    </button>
-                </div>
-                <!--end::Footer-->
-            </form>
-            <!--end::Form-->
-        </div>
+
+            <!-- Relationship -->
+            <div class="form-group mb-3">
+                <label asp-for="Relationship" class="form-label"></label>
+                <select asp-for="Relationship"
+                        class="form-control"
+                        asp-items="ViewBag.Relationships">
+                </select>
+                <span asp-validation-for="Relationship" class="text-danger"></span>
+            </div>
+
+            <!-- National ID (hidden for children) -->
+            <div class="form-group mb-3 national-id-group">
+                <label asp-for="NationalId" class="form-label"></label>
+                <input asp-for="NationalId" class="form-control" />
+                <span asp-validation-for="NationalId" class="text-danger"></span>
+            </div>
+
+            <!-- Phone Number (hidden for children) -->
+            <div class="form-group mb-3 phone-number-group">
+                <label asp-for="PhoneNumber" class="form-label"></label>
+                <input asp-for="PhoneNumber" class="form-control" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+
+            <!-- Date of Birth -->
+            <div class="form-group mb-3">
+                <label asp-for="DateOfBirth" class="form-label"></label>
+                <input asp-for="DateOfBirth" type="date" class="form-control" />
+                <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+            </div>
+
+            <!-- Is Active -->
+            <div class="form-check mb-3">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
+            </div>
+
+            <!-- Is Principal -->
+            <div class="form-check mb-3">
+                <input asp-for="IsPrincipal" class="form-check-input" />
+                <label asp-for="IsPrincipal" class="form-check-label"></label>
+            </div>
+
+            <!-- HouseUnitId -->
+            <input type="hidden" asp-for="HouseUnitId" />
+
+            <!-- Submit Buttons -->
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a asp-action="Index"
+               asp-route-id="@Model.HouseUnitId"
+               class="btn btn-secondary">Cancel</a>
+        </form>
     </div>
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const relationshipSelect = document.querySelector('select[name="Relationship"]');
+            const nationalIdGroup = document.querySelector('.national-id-group');
+            const phoneNumberGroup = document.querySelector('.phone-number-group');
+
+            function toggleFields() {
+                if (relationshipSelect.value === 'Child') {
+                    nationalIdGroup.style.display = 'none';
+                    phoneNumberGroup.style.display = 'none';
+                } else {
+                    nationalIdGroup.style.display = 'block';
+                    phoneNumberGroup.style.display = 'block';
+                }
+            }
+
+            relationshipSelect.addEventListener('change', toggleFields);
+            toggleFields(); // initial state
+        });
+    </script>
 }

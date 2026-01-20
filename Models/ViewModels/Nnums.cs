@@ -43,7 +43,8 @@ namespace EMS.Models.ViewModels
         Head, 
         Spouse, 
         Child,
-        HouseKeeper
+        HouseKeeper,
+        Principal
     }
 
     public enum AlertType
@@ -51,7 +52,8 @@ namespace EMS.Models.ViewModels
         Success,
         Info,
         Warning,
-        Danger
+        Danger,
+        Error
     }
     public enum VisitStatus
     {

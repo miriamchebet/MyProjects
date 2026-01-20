@@ -1,0 +1,36 @@
+﻿@model EMS.Models.Estate.Homeowner
+@{
+    ViewData["Title"] = "Register Homeowner (KYC)";
+}
+
+<h3>Register Homeowner</h3>
+
+<form asp-action="Create" method="post">
+    <div class="form-group">
+        <label>Full Name</label>
+        <input asp-for="FullName" class="form-control" required />
+    </div>
+
+    <div class="form-group">
+        <label>National ID</label>
+        <input asp-for="NationalId" class="form-control" required />
+    </div>
+
+    <div class="form-group">
+        <label>Phone Number</label>
+        <input asp-for="PhoneNumber" class="form-control" required />
+    </div>
+
+    <div class="form-group">
+        <label>Email</label>
+        <input asp-for="Email" class="form-control" required />
+    </div>
+
+    <div class="form-group">
+        <label>Date of Birth</label>
+        <input asp-for="DateOfBirth" type="date" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-success mt-3">Save</button>
+    <a asp-action="Index" class="btn btn-secondary mt-3">Cancel</a>
+</form>

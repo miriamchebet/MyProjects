@@ -1,0 +1,89 @@
+﻿@using EMS.Models.Accounts
+@model IEnumerable<EMS.Models.Accounts.Invoice>
+
+@{
+    ViewData["Title"] = "Invoices";
+}
+
+<h3>Invoices</h3>
+<hr />
+
+@if (Model != null && Model.Any())
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Invoice #</th>
+                <th>Unit</th>
+                @* <th>Category</th> *@
+                <th>Amount</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th style="width:160px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var inv in Model)
+            {
+                <tr class="@(inv.IsPaid ? "table-success" : "")">
+                    <td>@inv.InvoiceNumber</td>
+                    <td>@inv.HouseUnit?.UnitNumber</td>
+                    @* <td>@inv.Category</td> *@
+                    <td>@inv.Amount.ToString("C")</td>
+                    <td>@inv.IssueDate.ToShortDateString()</td>
+                    <td>@inv.DueDate.ToShortDateString()</td>
+                    <td>@(inv.IsPaid ? "Paid" : "Pending")</td>
+                    <td>
+                        <a asp-action="Details"
+                           asp-route-id="@inv.Id"
+                           class="btn btn-sm btn-info">
+                            View
+                        </a>
+
+                        @if (!inv.IsPaid)
+                        {
+                            <a asp-area="Estate"
+                               asp-controller="Utilities"
+                               asp-action="Pay"
+                               asp-route-id="@inv.Id"
+                               class="btn btn-success btn-sm">
+                                Pay
+                            </a>
+
+
+                        }
+                    </td>
+                </tr>
+
+                @* Utilities under invoice *@
+                @if (inv.UtilityCharges != null && inv.UtilityCharges.Any())
+                {
+                    <tr>
+                        <td colspan="8" style="background-color:#f8f9fa; padding-left:30px;">
+                            <strong>Utilities:</strong>
+                            <ul class="mb-0">
+                                @foreach (var u in inv.UtilityCharges)
+                                {
+                                    <li>
+                                        @u.Type —
+                                        @u.Amount.ToString("C") —
+                                        <span class="@(u.IsPaid ? "text-success" : "text-warning")">
+                                            @(u.IsPaid ? "Paid" : "Pending")
+                                        </span>
+                                    </li>
+                                }
+                            </ul>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-info">
+        No invoices found.
+    </div>
+}

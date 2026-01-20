@@ -1,0 +1,34 @@
+﻿@model EMS.Models.ViewModels.EnterPaymentCodeViewModel
+
+<form asp-area="Estate"
+      asp-controller="Utilities"
+      asp-action="ConfirmPayment"
+      method="post">
+
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" asp-for="UtilityChargeId" />
+    <input type="hidden" asp-for="Method" />
+
+    <div class="mb-3">
+        <label>Amount</label>
+        <input asp-for="Amount" class="form-control" readonly />
+    </div>
+
+    <div class="mb-3">
+        <label>Transaction Code</label>
+        <input asp-for="TransactionId" class="form-control" required />
+        <span asp-validation-for="TransactionId" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success">
+        Submit Payment
+    </button>
+
+    <a asp-area="Estate"
+       asp-controller="Utilities"
+       asp-action="Index"
+       class="btn btn-secondary">
+        Cancel
+    </a>
+</form>

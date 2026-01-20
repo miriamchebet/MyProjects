@@ -1,0 +1,28 @@
+﻿@model EMS.Models.Accounts.Invoice
+
+@{
+    ViewBag.Title = "Create Invoice";
+}
+
+<h2>Create Invoice</h2>
+
+<form asp-action="Create" method="post">
+    <div class="form-group">
+        <label asp-for="HouseUnitId"></label>
+        <select asp-for="HouseUnitId" class="form-control" asp-items="@(new SelectList(ViewBag.HouseUnits, "Id", "UnitNumber"))">
+            <option value="">-- Select House Unit --</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Amount"></label>
+        <input asp-for="Amount" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="DueDate"></label>
+        <input asp-for="DueDate" type="date" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Create</button>
+</form>

@@ -1,0 +1,28 @@
+﻿@model EMS.Models.Estate.Block
+
+@{
+    ViewData["Title"] = "Create Block";
+}
+
+<div class="container py-4">
+    <h2 class="text-primary mb-4">Add New Block</h2>
+
+    <form asp-action="Create" method="post" class="card p-4 shadow-sm">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

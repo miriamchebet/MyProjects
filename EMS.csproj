@@ -8,9 +8,21 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Areas\Admin\Views\AdminBills\**" />
+    <Compile Remove="Areas\Admin\Views\Payments\**" />
+    <Compile Remove="Areas\Estate\Views\ResidentBills\**" />
     <Compile Remove="Areas\Identity\Controllers\**" />
+    <Content Remove="Areas\Admin\Views\AdminBills\**" />
+    <Content Remove="Areas\Admin\Views\Payments\**" />
+    <Content Remove="Areas\Estate\Views\ResidentBills\**" />
     <Content Remove="Areas\Identity\Controllers\**" />
+    <EmbeddedResource Remove="Areas\Admin\Views\AdminBills\**" />
+    <EmbeddedResource Remove="Areas\Admin\Views\Payments\**" />
+    <EmbeddedResource Remove="Areas\Estate\Views\ResidentBills\**" />
     <EmbeddedResource Remove="Areas\Identity\Controllers\**" />
+    <None Remove="Areas\Admin\Views\AdminBills\**" />
+    <None Remove="Areas\Admin\Views\Payments\**" />
+    <None Remove="Areas\Estate\Views\ResidentBills\**" />
     <None Remove="Areas\Identity\Controllers\**" />
   </ItemGroup>
 
@@ -20,6 +32,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="MailKit" Version="4.14.1" />
+    <PackageReference Include="Microsoft.AspNet.Identity.Core" Version="2.2.4" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="8.0.14" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.14" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="8.0.14" />
@@ -27,11 +41,14 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.14" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.14" />
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="8.0.7" />
+    <PackageReference Include="QuestPDF" Version="2025.12.2" />
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Areas\Estate\Views\Account\" />
     <Folder Include="CodeTemplates\MvcView\" />
     <Folder Include="Modules\HR\" />
+    <Folder Include="wwwroot\Invoices\" />
   </ItemGroup>
 
 </Project>

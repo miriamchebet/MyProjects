@@ -43,49 +43,61 @@ namespace EMS.Areas.Estate.Controllers
             return View(await applicationDbContext.ToListAsync());
         }
 
-        // GET: Estate/Ownership/Details/5
-        public async Task<IActionResult> Details(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
+        [HttpGet("Estate/Ownership/Details/{ho}/{hu}")]
 
+        public async Task<IActionResult> Details(int ho, int hu)
+        {
             var ownership = await _context.Ownership
                 .Include(o => o.Homeowner)
                 .Include(o => o.HouseUnit)
-                .FirstOrDefaultAsync(m => m.HomeownerId == id);
+                .FirstOrDefaultAsync(o => o.HomeownerId == ho && o.HouseUnitId == hu);
+
             if (ownership == null)
-            {
                 return NotFound();
-            }
 
             return View(ownership);
         }
+
 
         // GET: Estate/Ownership/Create
         public IActionResult Create(int id)
         {
-            Ownership ownership=new Ownership();
-            ownership.HomeownerId = id;
+            Ownership ownership = new Ownership
+            {
+                HomeownerId = id
+            };
 
             ViewData["Id"] = id;
 
-            ViewData["HouseUnitId"] = new SelectList(_context.Units, "Id", "UnitNumber");
+            // ✅ Only include units where total ownership < 100%
+            //var availableUnits = _context.Units
+            //    .Where(u => _context.Ownership
+            //        .Where(o => o.HouseUnitId == u.Id)
+            //        .Sum(o => o.OwnershipPercentage) < 100)
+            //    .ToList();
+
+            var availableUnits = _context.Units
+    .Where(u => !_context.Ownership.Any(o => o.HouseUnitId == u.Id))
+    .ToList();
+
+
+            ViewData["HouseUnitId"] = new SelectList(availableUnits, "Id", "UnitNumber");
             ViewData["OwnershipTypes"] = EnumHelper.ToSelectList<OwnerType>();
             return View(ownership);
         }
+
 
         // POST: Estate/Ownership/Create
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create( Ownership ownership)
+        public async Task<IActionResult> Create(Ownership ownership)
         {
             var currentUserId = _userService.GetCurrentUserId();
             ownership.CreatedBy = currentUserId;
 
+            // ✅ Check ownership percentage for this unit
             var totalPercentage = _context.Ownership
                                 .Where(o => o.HouseUnitId == ownership.HouseUnitId)
                                 .Sum(o => o.OwnershipPercentage);
@@ -94,19 +106,35 @@ namespace EMS.Areas.Estate.Controllers
             {
                 ModelState.AddModelError("OwnershipPercentage", "Total ownership cannot exceed 100%");
             }
+            // ❌ Block if unit already taken
+            bool unitTaken = _context.Ownership.Any(o => o.HouseUnitId == ownership.HouseUnitId);
+
+            if (unitTaken)
+            {
+                ModelState.AddModelError("HouseUnitId", "This unit is already occupied and cannot be assigned again.");
+            }
 
             if (ModelState.IsValid)
             {
                 _context.Add(ownership);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }            
-            ViewData["HouseUnitId"] = new SelectList(_context.Units, "Id", "UnitNumber", ownership.HouseUnitId);
+                await _context.SaveWithAuditAsync(_auditService);
+                return RedirectToAction(nameof(Index), new { id = ownership.HomeownerId });
+            }
+
+            // ✅ Repopulate dropdown with only available units
+            var availableUnits = _context.Units
+                .Where(u => _context.Ownership
+                    .Where(o => o.HouseUnitId == u.Id)
+                    .Sum(o => o.OwnershipPercentage) < 100)
+                .ToList();
+
+            ViewData["HouseUnitId"] = new SelectList(availableUnits, "Id", "UnitNumber", ownership.HouseUnitId);
             ViewData["OwnershipTypes"] = EnumHelper.ToSelectList<OwnerType>();
             return View(ownership);
         }
 
-        // GET: Estate/Ownership/Edit/5
+        // GET: Estate/Ownership/Edit/ho/hu
+        //[HttpGet("Estate/Ownership/Edit/{ho}/{hu}")]
         public async Task<IActionResult> Edit(int ho,int hu)
         {
             if (ho == null)
@@ -116,6 +144,7 @@ namespace EMS.Areas.Estate.Controllers
 
             var ownership = await _context.Ownership
                 .Include(o => o.Homeowner)
+                .Include(o => o.HouseUnit)
                 .FirstOrDefaultAsync(o => o.HomeownerId == ho && o.HouseUnitId == hu);
             if (ownership == null)
             {
@@ -140,6 +169,16 @@ namespace EMS.Areas.Estate.Controllers
             //{
             //    return NotFound();
             //}
+            // ❌ Prevent changing to an occupied unit
+            bool unitTaken = _context.Ownership
+                .Any(o => o.HouseUnitId == ownership.HouseUnitId
+                       && o.HomeownerId != ownership.HomeownerId);
+
+            if (unitTaken)
+            {
+                ModelState.AddModelError("HouseUnitId", "Another owner already occupies this unit.");
+            }
+
 
             if (ModelState.IsValid)
             {
@@ -158,7 +197,7 @@ namespace EMS.Areas.Estate.Controllers
 
                     var resident = _context.Residents
                         .Include(o => o.HouseUnit)
-                        .FirstOrDefault(r => r.NationalId == onership.Homeowner.NationalId);
+                        .FirstOrDefault(r => r.NationalId == ownership.Homeowner.NationalId);
 
                     if (!ownership.IsOccupant)
                     {

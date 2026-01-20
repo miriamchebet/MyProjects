@@ -1,0 +1,31 @@
+﻿@{
+    ViewData["Title"] = "Choose Payment Method";
+}
+
+<h3 class="mb-4">Select Payment Method</h3>
+
+<div class="row">
+    <div class="col-md-6">
+        <a asp-area="Estate"
+           asp-controller="Utilities"
+           asp-action="EnterPayment"
+           asp-route-utilityChargeId="@ViewBag.UtilityChargeId"
+           asp-route-method="Mpesa"
+           class="card text-center p-4 shadow-sm text-decoration-none">
+            <h5>Pay via Mpesa</h5>
+            <p class="text-muted">Mobile Money</p>
+        </a>
+    </div>
+
+    <div class="col-md-6">
+        <a asp-area="Estate"
+           asp-controller="Utilities"
+           asp-action="EnterPayment"
+           asp-route-utilityChargeId="@ViewBag.UtilityChargeId"
+           asp-route-method="Card"
+           class="card text-center p-4 shadow-sm text-decoration-none">
+            <h5>Pay via Card</h5>
+            <p class="text-muted">Debit / Credit Card</p>
+        </a>
+    </div>
+</div>

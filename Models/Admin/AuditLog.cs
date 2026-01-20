@@ -8,7 +8,7 @@ namespace EMS.Models.Admin
     {
         public int Id { get; set; }
         [ForeignKey(nameof(User))]
-        public string UserId { get; set; }         // FK to ApplicationUser
+        public string? UserId { get; set; }         // FK to ApplicationUser
         public string UserName { get; set; }       // Redundant for quick read
         public string ActionType { get; set; }     // Create / Update / Delete
         public string TableName { get; set; }

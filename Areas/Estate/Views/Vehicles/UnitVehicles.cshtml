@@ -1,0 +1,82 @@
+﻿@model IEnumerable<EMS.Models.Estate.Vehicle>
+
+@{
+    ViewData["Title"] = ViewBag.PageTitle ?? "Vehicles";
+    var unitId = ViewBag.HouseUnitId ?? 0;
+    var unitNumber = ViewBag.UnitNumber ?? "N/A";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>@ViewData["Title"]</h3>
+
+        <a asp-area="Estate" asp-controller="Vehicles" asp-action="Register"
+           asp-route-houseUnitId="@unitId" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-circle"></i> Register Vehicle
+        </a>
+    </div>
+
+    <div class="alert alert-light border">
+        <strong>Unit:</strong> @unitNumber
+        <span class="ms-3"><strong>Total Vehicles:</strong> @Model.Count()</span>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    <table class="table table-hover table-bordered align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Registration</th>
+                <th>Make</th>
+                <th>Model</th>
+                <th>Color</th>
+                <th>Owner</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted">No vehicles found for this unit.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (var v in Model)
+                {
+                    <tr>
+                        <td>@v.RegistrationNumber</td>
+                        <td>@v.Make</td>
+                        <td>@v.Model</td>
+                        <td>@v.Color</td>
+                        <td>@v.OwnerResident?.FullName</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a asp-action="Register" asp-route-houseUnitId="@unitId"
+                                   class="btn btn-outline-primary" title="Add New Vehicle">
+                                    <i class="bi bi-plus-circle"></i>
+                                </a>
+                                <a asp-action="Register" asp-route-houseUnitId="@unitId"
+                                   class="btn btn-outline-success" title="Edit Vehicle">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="#" class="btn btn-outline-danger" title="Delete Vehicle">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+
+    <a asp-area="Estate" asp-controller="Units" asp-action="Index" class="btn btn-outline-secondary mt-3">
+        ← Back to Units
+    </a>
+</div>

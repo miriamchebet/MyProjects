@@ -1,16 +1,11 @@
 ﻿using EMS.Data;
 using EMS.Data.Seed;
-using EMS.Models.Admin;
 using EMS.Models.Estate;
-using EMS.Models.Estate.ViewModels;
+using EMS.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace EMS.Areas.Estate.Controllers
 {
@@ -19,161 +14,176 @@ namespace EMS.Areas.Estate.Controllers
     public class VehiclesController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly IAuditService _auditService;
 
-        public VehiclesController(ApplicationDbContext context)
+        public VehiclesController(ApplicationDbContext context, IAuditService auditService)
         {
             _context = context;
+            _auditService = auditService;
         }
 
-        // GET: Estate/Vehicles
-        public async Task<IActionResult> Index(int id)
+        // ✅ View all vehicles or filter by block
+        public async Task<IActionResult> Index(int? blockId)
         {
-            var applicationDbContext = 
-                _context.Vehicles
-                .Where(v=>v.HouseUnitId==id)
+            var vehicles = _context.Vehicles
                 .Include(v => v.HouseUnit)
+                    .ThenInclude(u => u.Blocks)
                 .Include(v => v.OwnerResident)
-                .Include(v => v.User);
+                .OrderByDescending(v => v.Id)
+                .AsQueryable();
 
-            return View(await applicationDbContext.ToListAsync());
-        }
-
-        // GET: Estate/Vehicles/Details/5
-        public async Task<IActionResult> Details(int? id)
-        {
-            if (id == null)
+            if (blockId.HasValue && blockId > 0)
             {
-                return NotFound();
+                vehicles = vehicles.Where(v => v.HouseUnit.Blocks.Id == blockId);
+
+                var block = await _context.Blocks.FindAsync(blockId);
+                ViewBag.PageTitle = $"Vehicles in Block {block?.Name}";
+                ViewBag.BlockId = blockId;
+                ViewBag.BlockName = block?.Name;
+            }
+            else
+            {
+                ViewBag.PageTitle = "All Registered Vehicles";
             }
 
-            var vehicle = await _context.Vehicles
-                .Include(v => v.HouseUnit)
-                .Include(v => v.OwnerResident)
-                .Include(v => v.User)
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (vehicle == null)
-            {
-                return NotFound();
-            }
-
-            return View(vehicle);
+            return View(await vehicles.ToListAsync());
         }
 
-        // GET: Estate/Vehicles/Create
-        public IActionResult Create(int id)
+        // ✅ View vehicles in a specific unit
+        public async Task<IActionResult> UnitVehicles(int id)
         {
-            var vm = new VehicleViewModel
+            var unit = await _context.Units
+                    .Include(u => u.Vehicles)
+                    .FirstOrDefaultAsync(u => u.Id == id);
+                //.FindAsync(id);
+
+            var vehicles = await _context.Vehicles
+                .Where(v => v.HouseUnitId == id)
+                .Include(v => v.HouseUnit)
+                .Include(v => v.OwnerResident)
+                .OrderByDescending(v => v.Id)
+                .ToListAsync();
+
+            ViewBag.PageTitle = $"Vehicles for Unit {unit?.UnitNumber}";
+            ViewBag.UnitNumber = unit?.UnitNumber;
+            ViewBag.HouseUnitId = id;
+
+            return View("Index", vehicles);
+        }
+
+        // ✅ View vehicles in a block
+        public async Task<IActionResult> BlockVehicles(int blockId)
+        {
+            var block = await _context.Blocks.FindAsync(blockId);
+
+            var vehicles = await _context.Vehicles
+                .Include(v => v.HouseUnit)
+                    .ThenInclude(u => u.Blocks)
+                .Include(v => v.OwnerResident)
+                .Where(v => v.HouseUnit.Blocks.Id == blockId)
+                .OrderByDescending(v => v.Id)
+                .ToListAsync();
+
+            ViewBag.PageTitle = $"Vehicles in Block {block?.Name}";
+            ViewBag.BlockId = blockId;
+            ViewBag.BlockName = block?.Name;
+
+            return View("Index", vehicles);
+        }
+
+        // ==========================================
+        // GET: Create Vehicle
+        // ==========================================
+        [HttpGet]
+        public IActionResult Create(int? houseUnitId)
+        {
+            var vehicle = new Vehicle
             {
-                Makes = VehicleSeedData.VehicleMakes.Select(m => new SelectListItem { Value = m, Text = m }),
-                Models = VehicleSeedData.VehicleModels["Toyota"].Select(m => new SelectListItem { Value = m, Text = m }), // Default
-                Colors = VehicleSeedData.VehicleColors.Select(c => new SelectListItem { Value = c, Text = c })
+                HouseUnitId = houseUnitId ?? 0,
+                OwnerResidentId = 0
             };
 
-            ViewBag.HouseUnits = new SelectList(_context.Units, "Id", "UnitNumber",id);
-            ViewBag.Residents = new SelectList(_context.Residents, "Id", "FullName");
+            LoadDropdowns(vehicle.HouseUnitId);
+            ViewBag.PageTitle = "Register Vehicle";
 
-
-            return View(vm);
+            return View(vehicle);
         }
 
-        // POST: Estate/Vehicles/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+
+        // ==========================================
+        // POST: Create Vehicle
+        // ==========================================
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,RegistrationNumber,Make,Model,Color,RegisteredDate,IsActive,HouseUnitId,OwnerResidentId,CreatedBy")] Vehicle vehicle)
+        public async Task<IActionResult> Create(Vehicle vehicle)
         {
-            if (ModelState.IsValid)
+
+            if (_context.Vehicles.Any(v => v.RegistrationNumber == vehicle.RegistrationNumber))
             {
-                _context.Add(vehicle);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                ModelState.AddModelError("RegistrationNumber", "This plate number already exists.");
             }
-            ViewData["HouseUnitId"] = new SelectList(_context.Units, "Id", "Id", vehicle.HouseUnitId);
-            ViewData["OwnerResidentId"] = new SelectList(_context.Residents, "Id", "Id", vehicle.OwnerResidentId);
-            ViewData["CreatedBy"] = new SelectList(_context.Set<ApplicationUser>(), "Id", "Id", vehicle.CreatedBy);
-            return View(vehicle);
+
+            if (vehicle.HouseUnitId == 0)
+            {
+                ModelState.AddModelError("HouseUnitId", "Please select a House Unit.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                LoadDropdowns(vehicle.HouseUnitId);
+                ViewBag.PageTitle = "Register Vehicle";
+                return View(vehicle);
+            }
+
+            _context.Vehicles.Add(vehicle);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Vehicle registered successfully!";
+
+
+            if (vehicle.HouseUnitId > 0)
+            {
+                return RedirectToAction(nameof(UnitVehicles), new { id = vehicle.HouseUnitId });
+            }
+
+            return RedirectToAction(nameof(Index));
         }
 
-        // GET: Estate/Vehicles/Edit/5
-        public async Task<IActionResult> Edit(int? id)
+
+        // ✅ GET: Vehicle details
+        public async Task<IActionResult> Details(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var vehicle = await _context.Vehicles.FindAsync(id);
-            if (vehicle == null)
-            {
-                return NotFound();
-            }
-            ViewData["HouseUnitId"] = new SelectList(_context.Units, "Id", "Id", vehicle.HouseUnitId);
-            ViewData["OwnerResidentId"] = new SelectList(_context.Residents, "Id", "Id", vehicle.OwnerResidentId);
-            ViewData["CreatedBy"] = new SelectList(_context.Set<ApplicationUser>(), "Id", "Id", vehicle.CreatedBy);
-            return View(vehicle);
-        }
-
-        // POST: Estate/Vehicles/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,RegistrationNumber,Make,Model,Color,RegisteredDate,IsActive,HouseUnitId,OwnerResidentId,CreatedBy")] Vehicle vehicle)
-        {
-            if (id != vehicle.Id)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(vehicle);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!VehicleExists(vehicle.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["HouseUnitId"] = new SelectList(_context.Units, "Id", "Id", vehicle.HouseUnitId);
-            ViewData["OwnerResidentId"] = new SelectList(_context.Residents, "Id", "Id", vehicle.OwnerResidentId);
-            ViewData["CreatedBy"] = new SelectList(_context.Set<ApplicationUser>(), "Id", "Id", vehicle.CreatedBy);
-            return View(vehicle);
-        }
-
-        // GET: Estate/Vehicles/Delete/5
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
             var vehicle = await _context.Vehicles
                 .Include(v => v.HouseUnit)
                 .Include(v => v.OwnerResident)
-                .Include(v => v.User)
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (vehicle == null)
-            {
-                return NotFound();
-            }
+                .FirstOrDefaultAsync(v => v.Id == id);
 
+            if (vehicle == null) return NotFound();
+
+            ViewBag.PageTitle = "Vehicle Details";
             return View(vehicle);
         }
 
-        // POST: Estate/Vehicles/Delete/5
+        // ✅ GET: Delete confirmation
+        [HttpGet]
+        public async Task<IActionResult> Delete(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var vehicle = await _context.Vehicles
+                .Include(v => v.HouseUnit)
+                .Include(v => v.OwnerResident)
+                .FirstOrDefaultAsync(v => v.Id == id);
+
+            if (vehicle == null) return NotFound();
+
+            ViewBag.PageTitle = "Delete Vehicle";
+            return View(vehicle);
+        }
+
+        // ✅ POST: Delete vehicle
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -182,25 +192,78 @@ namespace EMS.Areas.Estate.Controllers
             if (vehicle != null)
             {
                 _context.Vehicles.Remove(vehicle);
+                await _context.SaveChangesAsync();
             }
 
-            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = "Vehicle deleted successfully!";
             return RedirectToAction(nameof(Index));
         }
 
-        private bool VehicleExists(int id)
+        // ✅ GET: Edit vehicle
+        public async Task<IActionResult> Edit(int? id)
         {
-            return _context.Vehicles.Any(e => e.Id == id);
+          
+            if (id == null) return NotFound();
+
+            var vehicle = await _context.Vehicles.FindAsync(id);
+            if (vehicle == null) return NotFound();
+
+            LoadDropdowns(vehicle.HouseUnitId);
+            ViewBag.PageTitle = "Edit Vehicle";
+            return View(vehicle);
         }
 
-        [HttpGet]
-        public IActionResult GetModelsByMake(string make)
+        // ✅ POST: Edit vehicle
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, Vehicle vehicle)
         {
-            if (VehicleSeedData.VehicleModels.TryGetValue(make, out var models))
+            if (_context.Vehicles.Any(v => v.RegistrationNumber == vehicle.RegistrationNumber && v.Id != id))
             {
-                return Json(models);
+                ModelState.AddModelError("RegistrationNumber", "This plate number already exists.");
             }
-            return Json(new List<string>());
+            if (id != vehicle.Id) return NotFound();
+
+            if (!ModelState.IsValid)
+            {
+                LoadDropdowns(vehicle.HouseUnitId);
+                return View(vehicle);
+            }
+
+            _context.Update(vehicle);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Vehicle updated successfully!";
+            return RedirectToAction(nameof(Index));
         }
+
+        // ✅ Dropdown data loader
+        private void LoadDropdowns(int? unitId)
+        {
+            ViewBag.Makes = VehicleSeedData.VehicleMakes
+                .Select(m => new SelectListItem { Value = m, Text = m });
+
+            ViewBag.Models = VehicleSeedData.VehicleModels
+                .SelectMany(m => m.Value)
+                .Select(model => new SelectListItem { Value = model, Text = model });
+
+            ViewBag.Colors = VehicleSeedData.VehicleColors
+                .Select(c => new SelectListItem { Value = c, Text = c });
+
+            ViewBag.Residents = new SelectList(
+                _context.Residents.Where(r => r.HouseUnitId == unitId),
+                "Id", "FullName"
+            );
+            ViewBag.Users = new SelectList(
+      _context.Users.OrderBy(u => u.Email),
+      "Id", "Email"
+  );
+        
+
+        ViewBag.HouseUnitId = new SelectList(_context.Units, "Id", "UnitNumber", unitId);
+        }
+
+        private bool VehicleExists(int id) =>
+            _context.Vehicles.Any(e => e.Id == id);
     }
 }

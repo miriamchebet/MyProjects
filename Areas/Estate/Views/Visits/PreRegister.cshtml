@@ -1,0 +1,61 @@
+﻿@model EMS.Models.Estate.Visit
+@{
+    ViewData["Title"] = "Pre-Register Visitor";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card shadow border-0 rounded-4">
+                <div class="card-header bg-primary text-white text-center py-3 rounded-top-4">
+                    <h4 class="mb-0">@ViewData["Title"]</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="PreRegister" method="post" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="VisitorName" class="form-label fw-semibold"></label>
+                                <input asp-for="VisitorName" class="form-control form-control-sm" />
+                                <span asp-validation-for="VisitorName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="PhoneNumber" class="form-label fw-semibold"></label>
+                                <input asp-for="PhoneNumber" class="form-control form-control-sm" />
+                                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="NationalId" class="form-label fw-semibold"></label>
+                                <input asp-for="NationalId" class="form-control form-control-sm" />
+                                <span asp-validation-for="NationalId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="VehicleRegistrationNo" class="form-label fw-semibold"></label>
+                                <input asp-for="VehicleRegistrationNo" class="form-control form-control-sm" />
+                                <span asp-validation-for="VehicleRegistrationNo" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="ReasonForVisit" class="form-label fw-semibold"></label>
+                                <textarea asp-for="ReasonForVisit" class="form-control form-control-sm" rows="2"></textarea>
+                                <span asp-validation-for="ReasonForVisit" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-success px-4">
+                                <i class="fas fa-user-plus me-1"></i> Pre-Register Visitor
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

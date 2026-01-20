@@ -1,0 +1,55 @@
+﻿@model List<ResidentInvoiceViewModel>
+
+<h3>My Invoices</h3>
+
+@foreach (var invoice in Model)
+{
+    <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between">
+            <span>@invoice.InvoiceNumber (@invoice.IssueDate:dd/MM/yyyy)</span>
+            <span>
+                Total: @invoice.Amount.ToString("C")
+                @if (invoice.IsPaid)
+                {
+                    <span class="badge bg-success ms-2">Paid</span>
+                }
+                else if (ViewBag.CanPay)
+                {
+                    <a class="btn btn-sm btn-primary ms-2" asp-action="Pay" asp-route-id="@invoice.InvoiceId">Pay</a>
+                }
+            </span>
+        </div>
+        <div class="card-body">
+            <table class="table table-sm table-bordered">
+                <thead>
+                    <tr>
+                        <th>Utility</th>
+                        <th>Amount</th>
+                        <th>Billing Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in invoice.Utilities)
+                    {
+                        <tr>
+                            <td>@u.Type</td>
+                            <td>@u.Amount.ToString("C")</td>
+                            <td>@u.BillingDate:dd/MM/yyyy</td>
+                            <td>
+                                @if (u.IsPaid)
+                                {
+                                    <span class="badge bg-success">Paid</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Unpaid</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

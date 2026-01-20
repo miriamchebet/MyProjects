@@ -1,4 +1,5 @@
 ﻿using EMS.Models.ViewModels;
+using Microsoft.EntityFrameworkCore;
 
 namespace EMS.Models.Accounts
 {
@@ -7,6 +8,7 @@ namespace EMS.Models.Accounts
         public int Id { get; set; }
         public string Description { get; set; }
         public PayableCategory Category { get; set; } // Enum
+        [Precision(18,4)]
         public decimal Amount { get; set; }
         public DateTime DueDate { get; set; }
         public bool IsPaid { get; set; }

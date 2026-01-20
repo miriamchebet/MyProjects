@@ -1,0 +1,54 @@
+﻿@model IEnumerable<EMS.Models.Estate.Block>
+
+@{
+    ViewData["Title"] = "Blocks List";
+}
+
+<div class="container py-4">
+    <h2 class="text-primary mb-4 d-flex justify-content-between align-items-center">
+        Blocks
+        <a asp-action="Create" class="btn btn-success">
+            <i class="fas fa-plus"></i> Add Block
+        </a>
+    </h2>
+
+    @if (Model.Any())
+    {
+        <table class="table table-striped table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Block Name</th>
+                    <th>Units Count</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var block in Model)
+                {
+                    <tr>
+                        <td>@block.Name</td>
+                        <td>@(block.HouseUnits?.Count ?? 0)</td>
+                        <td>
+                          
+                             <a asp-area="Estate"
+                           asp-controller="Units"
+                           asp-action="Index"
+                           asp-route-blockId="@block.Id"
+                             > Units
+                            </a>
+                            <a asp-controller="Residents" asp-action="Index" asp-route-id="@block.Id">Residents</a>
+                            <a asp-area="Estate" asp-controller="Vehicles" asp-action="UnitVehicles" asp-route-id="@block.Id">Vehicles</a>
+                            <a asp-action="Edit" asp-route-id="@block.Id" class="btn btn-sm btn-warning">Edit</a>
+                            <a asp-action="Details" asp-route-id="@block.Id" class="btn btn-sm btn-info">Details</a>
+                            <a asp-action="Delete" asp-route-id="@block.Id" class="btn btn-sm btn-danger">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-info">No blocks found.</div>
+    }
+</div>

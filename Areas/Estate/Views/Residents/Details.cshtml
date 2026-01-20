@@ -1,85 +1,116 @@
 ﻿@model EMS.Models.Estate.Resident
 
+
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Resident Details";
 }
 
-<h1>Details</h1>
+<div class="container-fluid">
 
-<div>
-    <h4>Resident</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.FullName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.FullName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Relationship)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Relationship)
-        </dd>
+    <h3 class="mb-4 text-primary fw-bold">Resident Details</h3>
 
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.NationalId)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.NationalId)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PhoneNumber)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PhoneNumber)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CreatedDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CreatedDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.DateOfBirth)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.DateOfBirth)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IsActive)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IsActive)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IsPrincipal)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IsPrincipal)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.GroupId)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.GroupId)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HouseUnit)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HouseUnit.Id)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.User)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.User.Id)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+    <div class="row g-4">
+
+        <!-- LEFT: Resident Card -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <strong>Resident Information</strong>
+                </div>
+
+                <div class="card-body p-3">
+                    <div class="row mb-2">
+                        <div class="col-5 fw-bold">Full Name:</div>
+                        <div class="col-7">@Model.FullName</div>
+
+                        <div class="col-5 fw-bold">Relationship:</div>
+                        <div class="col-7">@Model.Relationship</div>
+
+                        <div class="col-5 fw-bold">National ID:</div>
+                        <div class="col-7">@Model.NationalId</div>
+
+                        <div class="col-5 fw-bold">Phone Number:</div>
+                        <div class="col-7">@Model.PhoneNumber</div>
+
+                        <div class="col-5 fw-bold">Created:</div>
+                        <div class="col-7">@Model.CreatedDate.ToShortDateString()</div>
+
+                        <div class="col-5 fw-bold">Date of Birth:</div>
+                        <div class="col-7">
+                            @(Model.DateOfBirth?.ToShortDateString() ?? "N/A")
+                        </div>
+
+                        <div class="col-5 fw-bold">Active:</div>
+                        <div class="col-7">@(Model.IsActive ? "Yes" : "No")</div>
+
+                        <div class="col-5 fw-bold">Principal:</div>
+                        <div class="col-7">@(Model.IsPrincipal ? "Yes" : "No")</div>
+
+                        <div class="col-5 fw-bold">House Unit:</div>
+                        <div class="col-7">@Model.HouseUnit?.UnitNumber</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-3 d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning btn-sm">Edit</a>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-warning btn-sm">Details</a>
+                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger btn-sm">Delete</a>
+                 <a asp-action="Index" class="btn btn-secondary btn-sm">Back</a> 
+            </div>
+        </div>
+
+
+        <!-- RIGHT: Utility Charges -->
+@if (Model.IsPrincipal)
+{
+            <div class="col-lg-5">
+
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <strong>Utility Charges</strong>
+                    </div>
+
+                    <div class="card-body p-3">
+
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead>
+                                <tr class="table-light">
+                                    <th>Amount</th>
+                                    <th>Type</th>
+                                    <th>Date</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @if (ViewBag.Utilities != null && ((List<EMS.Models.Estate.UtilityCharge>)ViewBag.Utilities).Any())
+                                {
+                                    foreach (var u in (List<EMS.Models.Estate.UtilityCharge>)ViewBag.Utilities)
+                                    {
+                                        <tr>
+                                            <td>@u.Amount.ToString("N2")</td>
+                                            <td>@u.Type</td>
+                                            <td>@u.BillingDate.ToShortDateString()</td>
+                                            <td>
+                                                @* Payment button, if needed *@
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted">No utility charges</td>
+                                    </tr>
+                                }
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                </div>
+
+            </div>
+}

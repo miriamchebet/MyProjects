@@ -1,30 +1,102 @@
 ﻿@model EMS.Models.Estate.HouseUnit
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Unit Details";
 }
 
-<h1>Details</h1>
+<h2 class="mb-4 text-primary">Unit Details</h2>
 
-<div>
-    <h4>HouseUnit</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.UnitNumber)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.UnitNumber)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Block)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Block)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+<div class="row">
+    <!-- LEFT COLUMN: Unit Information -->
+    <div class="col-md-7">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <strong>House Unit Information</strong>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Unit Number</dt>
+                    <dd class="col-sm-8">@Model.UnitNumber</dd>
+
+                    <dt class="col-sm-4">Block</dt>
+                    <dd class="col-sm-8">@Model.BlockId</dd>
+
+                    <dt class="col-sm-4">Created Date</dt>
+                    <dd class="col-sm-8">@Model.CreatedDate.ToShortDateString()</dd>
+
+                    @if (Model.PrincipalResident != null)
+                    {
+                        <dt class="col-sm-4">Principal Resident</dt>
+                        <dd class="col-sm-8">
+                            <a asp-area="Estate" asp-controller="Residents" asp-action="Details" asp-route-id="@Model.PrincipalResidentId">
+                                @Model.PrincipalResident.FullName
+                            </a>
+                        </dd>
+                    }
+                </dl>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning btn-sm">Edit</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger btn-sm">Delete</a>
+            <a asp-action="Index" class="btn btn-secondary btn-sm">Back to List</a>
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Utility Charges -->
+    <div class="col-md-5">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-info text-white">
+                <strong>Utility Charges</strong>
+            </div>
+            <div class="card-body">
+                @if (ViewBag.Utilities != null && ((List<EMS.Models.Estate.UtilityCharge>)ViewBag.Utilities).Any())
+                {
+                    <table class="table table-sm table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Amount (KSh)</th>
+                                <th>Type</th>
+                                <th>Billing Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var u in (List<EMS.Models.Estate.UtilityCharge>)ViewBag.Utilities)
+                            {
+                                <tr>
+                                    <td>@u.Amount.ToString("N2")</td>
+                                    <td>@u.Type</td>
+                                    <td>@u.BillingDate</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a asp-controller="Payments"
+                                               asp-action="MakePayment"
+                                               asp-route-utilityId="@u.Id"
+                                               asp-route-method="Mpesa"
+                                               class="btn btn-success">
+                                                M-PESA
+                                            </a>
+                                            <a asp-controller="Payments"
+                                               asp-action="MakePayment"
+                                               asp-route-utilityId="@u.Id"
+                                               asp-route-method="Bank"
+                                               class="btn btn-outline-primary">
+                                                Bank
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <p class="text-muted text-center mb-0">No utility charges found for this unit.</p>
+                }
+            </div>
+        </div>
+    </div>
 </div>

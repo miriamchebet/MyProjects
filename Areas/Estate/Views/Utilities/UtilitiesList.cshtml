@@ -1,0 +1,70 @@
+﻿@model IEnumerable<EMS.Models.Estate.UtilityCharge>
+
+@{
+    ViewData["Title"] = "Utility Charges";
+}
+
+<h2>All Utility Charges</h2>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Create New Utility Charge</a>
+    <a asp-action="GenerateMonthlyInvoices" class="btn btn-primary">
+        Generate Monthly Invoices
+    </a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Unit</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Billing Date</th>
+            <th>Invoice</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.HouseUnit?.UnitNumber</td>
+                <td>@item.Type</td>
+                <td>Ksh @item.Amount.ToString("N2")</td>
+                <td>@item.BillingDate.ToString("dd MMM yyyy")</td>
+                <td>
+                    @if (item.InvoiceId.HasValue)
+                    {
+                        <a asp-controller="Invoices" asp-action="Details"
+                           asp-route-id="@item.InvoiceId">
+                            @item.Invoice?.InvoiceNumber
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="text-muted">Not invoiced</span>
+                    }
+                </td>
+                <td>
+                    @if (item.IsPaid)
+                    {
+                        <span class="badge bg-success">Paid</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning">Unpaid</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Details</a>
+                    @if (!item.IsPaid)
+                    {
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Delete</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

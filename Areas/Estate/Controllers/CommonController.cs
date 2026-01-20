@@ -5,6 +5,7 @@ using EMS.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Linq;
 
 namespace EMS.Areas.Estate.Controllers
 {
@@ -22,28 +23,49 @@ namespace EMS.Areas.Estate.Controllers
             _userService = userService;
             _auditService = auditService;
         }
+
+        [HttpGet]
         public async Task<IActionResult> Search(string q)
         {
-            var results = await _context.Units
-                .Include(u => u.Residents)
+            if (string.IsNullOrWhiteSpace(q))
+                return PartialView("_UnitSearchResults", new List<UnitSearchViewModel>());
+
+            // Step 1: Load data with relationships from DB
+            var units = await _context.Units
+                .Include(u => u.Blocks)
                 .Include(u => u.PrincipalResident)
+                .Include(u => u.Residents)
+                .ToListAsync();
+
+            // Step 2: Filter results in memory to avoid EF translation errors
+            var results = units
                 .Where(u =>
-                    u.UnitNumber.Contains(q) ||
-                    u.Block.Contains(q) ||
-                    u.Residents.Any(r => r.FullName.Contains(q) || r.NationalId.Contains(q)))
+                    (!string.IsNullOrEmpty(u.UnitNumber) &&
+                        u.UnitNumber.Contains(q, StringComparison.OrdinalIgnoreCase)) ||
+
+                    (u.Blocks != null &&
+                        !string.IsNullOrEmpty(u.Blocks.Name) &&
+                        u.Blocks.Name.Contains(q, StringComparison.OrdinalIgnoreCase)) ||
+
+                    (u.Residents != null && u.Residents.Any(r =>
+                        (!string.IsNullOrEmpty(r.FullName) && r.FullName.Contains(q, StringComparison.OrdinalIgnoreCase)) ||
+                        (!string.IsNullOrEmpty(r.NationalId) && r.NationalId.Contains(q, StringComparison.OrdinalIgnoreCase)))
+                    )
+                )
                 .Select(u => new UnitSearchViewModel
                 {
                     HouseUnitId = u.Id,
                     UnitNumber = u.UnitNumber,
-                    Block = u.Block,
-                    PrincipalResidentName = u.PrincipalResident.FullName,
-                    NationalId = u.PrincipalResident.NationalId,
-                    OtherResidents = u.Residents
+                    Block = u.Blocks?.Name ?? "N/A",
+                    PrincipalResidentName = u.PrincipalResident?.FullName ?? "N/A",
+                    NationalId = u.PrincipalResident?.NationalId ?? "N/A",
+                    OtherResidents = u.Residents?
                         .Where(r => !r.IsPrincipal)
                         .Select(r => r.FullName)
-                        .ToList()
+                        .ToList() ?? new List<string>()
                 })
-                .ToListAsync();
+                .Take(50) // limit to 50 results for performance
+                .ToList();
 
             return PartialView("_UnitSearchResults", results);
         }

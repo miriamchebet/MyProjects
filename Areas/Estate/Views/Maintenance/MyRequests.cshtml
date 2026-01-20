@@ -1,0 +1,32 @@
+﻿@model List<Dictionary<string, string>>
+
+<h2>My Maintenance Requests</h2>
+
+@if (!Model.Any())
+{
+    <p>You have no requests submitted yet.</p>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Description</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var req in Model)
+            {
+                <tr>
+                    <td>@req["Subject"]</td>
+                    <td>@req["Description"]</td>
+                    <td>@req["Date"]</td>
+                    <td>@req["Status"]</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

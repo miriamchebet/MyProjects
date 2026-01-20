@@ -1,0 +1,63 @@
+﻿@model IEnumerable<EMS.Models.Accounts.Invoice>
+
+<h3>My Unpaid Invoices</h3>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-info">
+        No unpaid invoices found.
+    </div>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Invoice #</th>
+                <th>Unit</th>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var inv in Model)
+            {
+                <tr>
+                    <td>@inv.InvoiceNumber</td>
+                    <td>@(inv.HouseUnit?.UnitNumber ?? "N/A")</td>
+                    <td>@inv.Category</td>
+                    <td>@inv.Amount.ToString("C")</td>
+                    <td>@inv.IssueDate.ToShortDateString()</td>
+                    <td>@inv.DueDate.ToShortDateString()</td>
+                    <td>
+                        <span class="badge @(inv.IsPaid ? "bg-success" : "bg-warning")">
+                            @(inv.IsPaid ? "Paid" : "Pending")
+                        </span>
+                    </td>
+                </tr>
+
+                @* Utility breakdown *@
+                @if (inv.UtilityCharges != null && inv.UtilityCharges.Any())
+                {
+                    <tr class="table-light">
+                        <td colspan="7">
+                            <strong>Utility Charges:</strong>
+                            <ul class="mb-0">
+                                @foreach (var u in inv.UtilityCharges)
+                                {
+                                    <li>
+                                        @u.Type - @u.Amount.ToString("C")
+                                        @(u.IsPaid ? "(Paid)" : "(Unpaid)")
+                                    </li>
+                                }
+                            </ul>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+}

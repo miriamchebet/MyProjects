@@ -1,4 +1,33 @@
-﻿<aside class="main-sidebar sidebar-dark-primary elevation-4">
+﻿@using EMS.Models.Admin
+@using EMS.Models.Estate
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@inject UserManager<ApplicationUser> UserManager
+@inject EMS.Data.ApplicationDbContext _context
+
+@{
+    // Get logged-in user
+    var user = await UserManager.GetUserAsync(User);
+
+    // Get roles
+    var roles = await UserManager.GetRolesAsync(user);
+    bool isAdmin = roles.Contains("Admin");
+    bool isResident = roles.Contains("Resident");
+    bool isSecurity = roles.Contains("Security");
+
+    // Load resident record only if user is a Resident
+    int? unitId = null;
+
+    if (isResident)
+    {
+        unitId = await _context.Residents
+            .Where(r => r.User.Id == user.Id)
+            .Select(r => r.HouseUnitId)
+            .FirstOrDefaultAsync();
+    }
+}
+<aside class="main-sidebar sidebar-dark-primary elevation-4">
+
     <!-- Brand Logo -->
     <a href="/Home" class="brand-link">
         <img src="/Images/Logo/brand_logo.jpg"
@@ -7,8 +36,8 @@
         <span class="brand-text font-weight-light">EMS</span>
     </a>
 
-    <!-- Sidebar -->
     <div class="sidebar">
+
         <!-- User Panel -->
         <div class="user-panel mt-3 pb-3 mb-3 d-flex">
             <div class="info">
@@ -16,121 +45,195 @@
             </div>
         </div>
 
-        <!-- Sidebar Menu -->
         <nav class="mt-2">
-            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
-                <li class="nav-item has-treeview">
-                    <a href="/" class="nav-link active">
-                        <i class="nav-icon fas fa-tachometer-alt"></i>
-                        <p>Dashboard
-                            <i class="right fas fa-angle-left"></i>
-                        </p>
-                    </a>                
-                    <ul class="nav nav-treeview">
-                        <li class="nav-item">
-                            <a href="/Home" class="nav-link active">
-                                <i class="nav-icon bi bi-circle"></i>
-                                <p>Estate Dashboard</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/estate/visits/index" class="nav-link">
-                                <i class="nav-icon bi bi-circle"></i>
-                                <p>Visits</p>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
+            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview">
 
-                <li class="nav-item has-treeview">
-                    <a href="#" class="nav-link">
-                        <i class="nav-icon fas fa-building"></i>
-                        <p>
-                            Estate
-                            <i class="right fas fa-angle-left"></i>
-                        </p>
-                    </a>
-                    <ul class="nav nav-treeview">
-                        <li class="nav-item">
-                            <a href="/estate/units/index" class="nav-link">
-                                <i class="far fa-circle nav-icon"></i>
-                                <p>House Units</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/estate/owners/index" class="nav-link">
-                                <i class="far fa-circle nav-icon"></i>
-                                <p>Home Owners</p>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
+                <!-- ADMIN DASHBOARD -->
+                @if (isAdmin)
+                {
+                    <li class="nav-item">
+                        <a href="/" class="nav-link active">
+                            <i class="nav-icon fas fa-tachometer-alt"></i>
+                            <p>Dashboard</p>
+                        </a>
+                    </li>
+                }
 
-                <li class="nav-item has-treeview">
-                    <a href="#" class="nav-link">
-                        <i class="nav-icon fas fa-users"></i>
-                        <p>
-                            HR
-                            <i class="right fas fa-angle-left"></i>
-                        </p>
-                    </a>
-                    <ul class="nav nav-treeview">
-                        <li class="nav-item">
-                            <a href="/HR/Employees" class="nav-link">
-                                <i class="far fa-circle nav-icon"></i>
-                                <p>Employees</p>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
+                <!-- ADMIN SECTION -->
+                @if (isAdmin)
+                {
+                    <li class="nav-item has-treeview">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon fas fa-building"></i>
+                            <p>Estate <i class="right fas fa-angle-left"></i></p>
+                        </a>
 
-                <li class="nav-item has-treeview">
-                    <a href="#" class="nav-link">
-                        <i class="nav-icon fas fa-money-bill"></i>
-                        <p>
-                            Finance
-                            <i class="right fas fa-angle-left"></i>
-                        </p>
-                    </a>
-                    <ul class="nav nav-treeview">
-                        <li class="nav-item">
-                            <a href="/Finance/Payables" class="nav-link">
-                                <i class="far fa-circle nav-icon"></i>
-                                <p>Payables</p>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item"><a href="/Estate/Units/Index" class="nav-link"><i class="far fa-circle nav-icon"></i><p>House Units</p></a></li>
+                            <li class="nav-item"><a href="/Estate/Owners/Index" class="nav-link"><i class="far fa-circle nav-icon"></i><p>Home Owners</p></a></li>
+                            <li class="nav-item"><a href="/Estate/Residents/Index" class="nav-link"><i class="far fa-circle nav-icon"></i><p>Residents</p></a></li>
+                            <li class="nav-item"><a href="/Estate/Vehicles/Index" class="nav-link"><i class="far fa-circle nav-icon"></i><p>Vehicles</p></a></li>
+                        </ul>
+                    </li>
 
-                <li class="nav-item has-treeview">
-                    <a href="#" class="nav-link">
-                        <i class="nav-icon fas fa-user-cog"></i>
-                        <p>
-                            Admin
-                            <i class="right fas fa-angle-left"></i>
-                        </p>
-                    </a>
-                    <ul class="nav nav-treeview">
-                        <li class="nav-item">
-                            <a href="/Admin/Account/Roles" class="nav-link">
-                                <i class="far fa-circle nav-icon"></i>
-                                <p>User Roles</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/Admin/Account/Users" class="nav-link">
-                                <i class="far fa-circle nav-icon"></i>
-                                <p>System Users</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/Admin/AuditLogs/Index" class="nav-link">
-                                <i class="far fa-circle nav-icon"></i>
-                                <p>Audit Logs</p>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
+                    <li class="nav-item has-treeview">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon fas fa-user-cog"></i>
+                            <p>Admin Panel <i class="right fas fa-angle-left"></i></p>
+                        </a>
+
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item"><a href="/Admin/Account/Roles" class="nav-link"><i class="far fa-circle nav-icon"></i><p>User Roles</p></a></li>
+                            <li class="nav-item"><a href="/Admin/Account/Users" class="nav-link"><i class="far fa-circle nav-icon"></i><p>System Users</p></a></li>
+                            <li class="nav-item"><a href="/Admin/AuditLogs/Index" class="nav-link"><i class="far fa-circle nav-icon"></i><p>Audit Logs</p></a></li>
+                            @* <li class="nav-item"><a href="/Estate/Bills/Index" class="nav-link"><i class="far fa-circle nav-icon"></i><p>Bills</p></a></li> *@
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a asp-area="Estate" asp-controller="Maintenance" asp-action="AdminIndex" class="nav-link">
+                            <i class="nav-icon fas fa-tools"></i>
+                            <p>Requests</p>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a asp-area="Estate" asp-controller="Utilities" asp-action="Index" class="nav-link">
+                            <i class="nav-icon fas fa-bolt"></i>
+                            <p> Utilities </p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a asp-area="Estate" asp-controller="Utilities" asp-action="PaymentHistory" class="nav-link">
+                            <i class="nav-icon fas fa-history"></i>
+                            <p>Payment History</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="Estate" asp-controller="Invoices" asp-action="Index">
+                            <i class="bi bi-receipt"></i> Invoices
+                        </a>
+                    </li>
+                    @* <li class="nav-item">
+                        <a asp-area="Estate"
+                           asp-controller="Utilities"
+                           asp-action="GenerateMonthlyInvoices"
+                           class="nav-link">
+                            <i class="fas fa-file-invoice"></i>
+                            Generate Monthly Invoices
+                        </a>
+                    </li> *@
+
+
+                }
+
+                <!-- RESIDENT SECTION -->
+                @if (isResident)
+                {
+                    <li class="nav-item">
+                        <a asp-area="Estate" asp-controller="Residents" asp-action="Dashboard" class="nav-link">
+                            <i class="nav-icon fas fa-home"></i>
+                            <p>My Dashboard</p>
+                        </a>
+                    </li>
+
+                    <li class="nav-item has-treeview">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon fas fa-user"></i>
+                            <p>Profile & Unit <i class="right fas fa-angle-left"></i></p>
+                        </a>
+
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-area="Estate"
+                                   asp-controller="Residents"
+                                    asp-action="MyProfile" 
+                                   asp-route-unitId="@unitId"
+                                   class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Profile Details</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+
+                                <a asp-area="Estate"
+                                   asp-controller="Residents"
+                                   asp-action="Index"
+                                   asp-route-unitId="@unitId"
+                                   class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Unit Residents</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a asp-area="Estate" asp-controller="Maintenance" asp-action="Create" class="nav-link">
+                            <i class="nav-icon fas fa-tools"></i>
+                            <p>Report Issue / Maintenance</p>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a asp-area="Estate" asp-controller="Visits" asp-action="MyVisits" class="nav-link">
+                            <i class="nav-icon fas fa-users"></i>
+                            <p>My Visitors</p>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a asp-area="Estate" asp-controller="Invoices" asp-action="Index" class="nav-link">
+                            <i class="nav-icon fas fa-bolt"></i>
+                            <p>My Utilities and Payments</p>
+                        </a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a asp-area="Estate" asp-controller="Utilities" asp-action="PaymentHistory" class="nav-link">
+                            <i class="nav-icon fas fa-history"></i>
+                            <p>Payment History</p>
+                        </a>
+                    </li>
+
+                    @* <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center"
+                           asp-area="Estate"
+                           asp-controller="Invoices"
+                           asp-action="Index">
+                            <i class="bi bi-receipt me-2"></i> <!-- Icon visible -->
+                            <span>Invoices</span>
+                        </a>
+                    </li> *@
+
+
+
+                    @* <li class="nav-item"><a href="/Estate/Bills/Index" class="nav-link"><i class="far fa-circle nav-icon"></i><p>Bills</p></a></li> *@
+                }
+
+                <!-- SECURITY SECTION -->
+                @if (isSecurity)
+                {
+                    <li class="nav-item">
+                        <a asp-area="Estate" asp-controller="Residents" asp-action="Dashboard" class="nav-link">
+                            <i class="nav-icon fas fa-home"></i>
+                            <p>My Dashboard</p>
+                        </a>
+                    </li>
+
+                    <li class="nav-item has-treeview">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon fas fa-user-shield"></i>
+                            <p>Security <i class="right fas fa-angle-left"></i></p>
+                        </a>
+
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item"><a href="/Estate/Visits/Index" class="nav-link"><i class="far fa-circle nav-icon"></i><p>Visitor Log</p></a></li>
+                            <li class="nav-item"><a href="/Estate/Residents/Index" class="nav-link"><i class="far fa-circle nav-icon"></i><p>Verify Residents</p></a></li>
+                        </ul>
+                    </li>
+                }
+
             </ul>
         </nav>
     </div>

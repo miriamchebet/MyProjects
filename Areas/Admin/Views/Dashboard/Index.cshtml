@@ -1,6 +1,99 @@
 ﻿@{
-    ViewData["Title"] = "Admin Dashboard";
+    ViewData["Title"] = "Dashboard";
 }
 
-<h2>Welcome, Admin</h2>
-<p>This is your landing page after login.</p>
+<div class="container-fluid py-4">
+    <h2 class="text-center fw-bold text-primary mb-4">
+        Estate Management Dashboard
+    </h2>
+
+    <!-- 🔐 Admin View -->
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="text-end mt-4">
+            <a asp-area="Estate" asp-controller="Blocks" asp-action="Create" class="btn btn-outline-primary">
+                <i class="fas fa-plus"></i> Add New Block
+            </a>
+
+            <a href="/Estate/Blocks/Index" class="btn btn-outline-secondary btn-sm">View Blocks</a>
+        </div>
+
+        <div class="row g-4 mt-3">
+            @foreach (var block in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow-sm border-0 h-100" style="cursor: pointer;"
+                         onclick="window.location.href='@Url.Action("Index", "Units", new { area = "Estate", blockId = block.Id })'">
+                        <div class="card-body text-center">
+                            <i class="fas fa-building fa-3x text-primary mb-3"></i>
+                            <h4 class="text-dark fw-bold">@block.Name</h4>
+                            <hr />
+                            <div class="d-flex justify-content-center gap-2">
+                                <a asp-area="Estate" asp-controller="Units" asp-action="Index"
+                                   asp-route-blockId="@block.Id" class="btn btn-outline-primary btn-sm">
+                                    Units
+                                    <p class="text-muted small mb-0">@(block.HouseUnits?.Count ?? 0)</p>
+                                </a>
+
+                                <a asp-area="Estate" asp-controller="Residents" asp-action="Index"
+                                   asp-route-blockId="@block.Id" class="btn btn-outline-success btn-sm">
+                                    Residents
+                                    <p class="text-muted small mb-0">
+                                        @(ViewBag.ResidentCounts.ContainsKey(block.Id) ? ViewBag.ResidentCounts[block.Id] : 0)
+                                    </p>
+                                </a>
+
+                                <a asp-area="Estate" asp-controller="Vehicles" asp-action="Index"
+                                   asp-route-blockId="@block.Id" class="btn btn-outline-secondary btn-sm">
+                                    Vehicles
+                                    <p class="text-muted small mb-0">
+                                        @(ViewBag.VehicleCounts.ContainsKey(block.Id) ? ViewBag.VehicleCounts[block.Id] : 0)
+                                    </p>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- 🏠 Resident View -->
+    @if (User.IsInRole("Resident"))
+    {
+        <div class="alert alert-info text-center mt-4">
+            <h5>Welcome, @User.Identity?.Name!</h5>
+            <p>Here you can view your house details, registered vehicles, and payments.</p>
+        </div>
+
+        <div class="text-center mt-4">
+            <a asp-area="Estate" asp-controller="Residents" asp-action="MyProfile" class="btn btn-outline-primary">
+                <i class="fas fa-user"></i> My Profile
+            </a>
+            <a asp-area="Estate" asp-controller="Vehicles" asp-action="MyVehicles" class="btn btn-outline-success">
+                <i class="fas fa-car"></i> My Vehicles
+            </a>
+            <a asp-area="Estate" asp-controller="Payments" asp-action="MyPayments" class="btn btn-outline-warning">
+                <i class="fas fa-wallet"></i> My Payments
+            </a>
+        </div>
+    }
+
+    <!-- 🛡️ Security View -->
+    @if (User.IsInRole("Security"))
+    {
+        <div class="alert alert-secondary text-center mt-4">
+            <h5>Welcome, Security Team!</h5>
+            <p>Monitor visitor entries, verify resident access, and manage gate logs.</p>
+        </div>
+
+        <div class="text-center mt-4">
+            <a asp-area="Security" asp-controller="Visitors" asp-action="Index" class="btn btn-outline-primary">
+                <i class="fas fa-users"></i> Visitors Log
+            </a>
+            <a asp-area="Security" asp-controller="Residents" asp-action="VerifyResident" class="btn btn-outline-success">
+                <i class="fas fa-id-card"></i> Verify Resident
+            </a>
+        </div>
+    }
+</div>

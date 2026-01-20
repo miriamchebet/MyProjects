@@ -1,0 +1,42 @@
+﻿@model IEnumerable<EMS.Models.Estate.UtilityCharge>
+
+<h3>Utilities</h3>
+
+<div class="mb-3 text-end">
+    <a asp-action="Create" class="btn btn-primary">
+        + Add Utility
+    </a>
+</div>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Unit</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Billing Date</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.HouseUnit.UnitNumber</td>
+                <td>@u.Type</td>
+                <td>@u.Amount.ToString("N2")</td>
+                <td>@u.BillingDate.ToShortDateString()</td>
+                <td>
+                    @if (u.IsPaid)
+                    {
+                        <span class="badge bg-success">Paid</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

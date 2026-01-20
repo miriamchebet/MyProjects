@@ -1,0 +1,67 @@
+﻿@model IEnumerable<EMS.Models.Estate.HouseUnit>
+
+@{
+    ViewData["Title"] = "Units in " + ViewBag.BlockName;
+}
+
+<h2 class="text-primary mb-3">Units in @ViewBag.BlockName</h2>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-warning text-center">
+        <p>No units found for this block.</p>
+        <a asp-action="Create"
+           asp-route-blockId="@ViewBag.BlockId"
+           class="btn btn-success">
+            + Add Unit
+        </a>
+    </div>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Unit Number</th>
+                <th>Residents</th>
+                <th>Vehicles</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var unit in Model)
+            {
+                <tr>
+                    <td>@unit.UnitNumber</td>
+                    <td>
+                        <a asp-controller="Residents"
+                           asp-action="Index"
+                           asp-route-unitId="@unit.Id"
+                           class="btn btn-link p-0">
+                            View Residents (@(unit.Residents?.Count ?? 0))
+                        </a>
+                    </td>
+                    <td>
+                        <a asp-controller="Vehicles"
+                           asp-action="Index"
+                           asp-route-unitId="@unit.Id"
+                           class="btn btn-link p-0">
+                            View Vehicles (@(unit.Vehicles?.Count ?? 0))
+                        </a>
+                    </td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@unit.Id" class="btn btn-warning btn-sm">Edit</a>
+                        <a asp-action="Details" asp-route-id="@unit.Id" class="btn btn-info btn-sm">Details</a>
+                        <a asp-action="Delete" asp-route-id="@unit.Id" class="btn btn-danger btn-sm">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <a asp-action="Create"
+       asp-route-blockId="@ViewBag.BlockId"
+       class="btn btn-success mt-3">
+        + Add Another Unit
+    </a>
+}

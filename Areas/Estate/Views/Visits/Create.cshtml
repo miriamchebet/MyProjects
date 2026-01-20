@@ -1,62 +1,60 @@
 ﻿@model EMS.Models.Estate.Visit
 
+@* @model EMS.Models.Security.Visit *@
+
 @{
     ViewData["Title"] = "Add Visit";
 }
 
-<div class="row g-4">
-    <div class="col-md-6">
-        <div class="card card-primary card-outline mb-4">
-            <div class="card-header">
-                @await Html.PartialAsync("_Alert")
-                <div class="card-title">
-                    @ViewData["Title"]
-                </div>
-            </div>
-            <form asp-action="Create">
-                <!--begin::Body-->
-                <div class="card-body">
-                    @Html.AntiForgeryToken()
-                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                    <div class="form-group">
-                        <label asp-for="HouseUnitId" class="control-label"></label>
-                        <select asp-for="HouseUnitId" class="form-control" asp-items="ViewBag.HouseUnitId"></select>
-                    </div>
-                    <div class="form-group">
-                        <label asp-for="VisitedResidentId" class="control-label"></label>
-                        <select asp-for="VisitedResidentId" class="form-control" asp-items="ViewBag.VisitedResidentId"></select>
-                    </div>
-                    <div class="form-group">
-                        <label asp-for="VisitorName" class="control-label"></label>
-                        <input asp-for="VisitorName" class="form-control" />
+<div class="container mt-4">
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">Add Visit</h4>
+            @* <a asp-action="Index" class="btn btn-group-lg btn-sm">← Back to Visits</a> *@
+        </div>
+
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="VisitorName" class="form-label">Visitor Name</label>
+                        <input asp-for="VisitorName" class="form-control" placeholder="Enter visitor's full name" />
                         <span asp-validation-for="VisitorName" class="text-danger"></span>
                     </div>
-                    <div class="form-group">
-                        <label asp-for="NationalId" class="control-label"></label>
-                        <input asp-for="NationalId" class="form-control" />
-                        <span asp-validation-for="NationalId" class="text-danger"></span>
-                    </div>
-                    <div class="form-group">
-                        <label asp-for="PhoneNumber" class="control-label"></label>
-                        <input asp-for="PhoneNumber" class="form-control" />
+
+                    <div class="col-md-6">
+                        <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
+                        <input asp-for="PhoneNumber" class="form-control" placeholder="e.g. 0712345678" />
                         <span asp-validation-for="PhoneNumber" class="text-danger"></span>
                     </div>
-                    <div class="form-group">
-                        <label asp-for="VehicleRegistrationNo" class="control-label"></label>
-                        <input asp-for="VehicleRegistrationNo" class="form-control" />
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="VehicleRegistrationNo" class="form-label">Vehicle Reg. No</label>
+                        <input asp-for="VehicleRegistrationNo" class="form-control" placeholder="e.g. KBC123K" />
                         <span asp-validation-for="VehicleRegistrationNo" class="text-danger"></span>
                     </div>
-                    <div class="form-group">
-                        <label asp-for="ReasonForVisit" class="control-label"></label>
-                        <textarea asp-for="ReasonForVisit" class="form-control" rows="3" placeholder="State the reason for the visit"></textarea>
-                        <span asp-validation-for="ReasonForVisit" class="text-danger"></span>
+
+                    <div class="col-md-6">
+                        <label asp-for="HouseUnitId" class="form-label">Select Unit</label>
+                        <select asp-for="HouseUnitId" asp-items="ViewBag.HouseUnitId" class="form-select">
+                            <option value="">-- Select Unit --</option>
+                        </select>
+                        <span asp-validation-for="HouseUnitId" class="text-danger"></span>
                     </div>
                 </div>
-                <div class="card-footer">
-                    <button type="submit" class="btn btn-primary"><i class="la la-check-square-o"></i> Save</button>
-                    <button type="button" class="btn float-right" onclick="location.href='@Url.Action("Index")'">
-                        Cancel
-                    </button>
+
+                <div class="mb-3">
+                    <label asp-for="ReasonForVisit" class="form-label">Reason for Visit</label>
+                    <textarea asp-for="ReasonForVisit" class="form-control" rows="3" placeholder="State the reason for the visit"></textarea>
+                    <span asp-validation-for="ReasonForVisit" class="text-danger"></span>
+                </div>
+
+                <div class="text-end">
+                    <button type="submit" class="btn btn-success px-4 me-2">💾 Save</button>
+                    <a asp-action="Index" class="btn btn-secondary px-4">Cancel</a>
+                    <a asp-action="Index" class="btn btn-group-lg btn-sm">← Back to Visits</a>
                 </div>
             </form>
         </div>
@@ -64,5 +62,5 @@
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <partial name="_ValidationScriptsPartial" />
 }

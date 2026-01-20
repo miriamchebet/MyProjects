@@ -1,0 +1,31 @@
+﻿@{
+    ViewData["Title"] = "Submit Maintenance Request";
+}
+
+<h2>Submit Request</h2>
+
+<form method="post" asp-action="Create" asp-area="Estate">
+    @Html.AntiForgeryToken()
+
+    <div class="form-group">
+        <label>House Unit</label>
+        <input name="HouseUnit" class="form-control" required />
+    </div> 
+    @* <div class="form-group">
+        <label>House Unit</label>
+        <input type="text" class="form-control" name="HouseUnit" value="@ViewBag.HouseUnit" readonly />
+    </div> *@
+
+    <div class="form-group">
+        <label>Subject:</label>
+        <input type="text" name="Subject" class="form-control" required />
+    </div>
+
+    <div class="form-group">
+        <label>Description:</label>
+        <textarea name="Description" class="form-control" required></textarea>
+    </div>
+
+    <br>
+    <button type="submit" class="btn btn-primary">Submit Request</button>
+</form>

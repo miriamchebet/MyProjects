@@ -2,6 +2,12 @@
 
 @{
     ViewData["Title"] = "HOUSE VEHICLES";
+    var houseUnitId = ViewBag.HouseUnitId;
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
 }
 
 <div class="row">
@@ -9,7 +15,7 @@
         <div class="card mb-4">
             <div class="card-header">
                 <h3 class="card-title">@ViewData["Title"]</h3>
-                <a asp-action="Create" asp-route-id="@ViewBag.Id" class="btn btn-primary btn-sm float-right"><i class="fas fa-plus"></i> Add Vehicle</a>
+                <a asp-area="Estate" asp-action="Create" asp-route-id="@ViewBag.Id" class="btn btn-primary btn-sm float-right"><i class="fas fa-plus"></i> Add Vehicle</a>
             </div>
             <div class="card-body">
                 <table class="table table-bordered">
@@ -70,4 +76,9 @@
         </div>
     </div>
 </div>
+ <div class="text-end">
+        <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary mt-3</a>">
+            <i class="fas fa-arrow-left me-1"></i> Back To Dashboard
+        </a>
+    </div
 

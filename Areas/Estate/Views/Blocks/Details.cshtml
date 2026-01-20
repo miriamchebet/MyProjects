@@ -1,0 +1,20 @@
+﻿@model EMS.Models.Estate.Block
+
+@{
+    ViewData["Title"] = "Block Details";
+}
+
+<div class="container py-4">
+    <h2 class="text-primary mb-4">Block: @Model.Name</h2>
+
+    <dl class="row">
+        <dt class="col-sm-2">Block Name</dt>
+        <dd class="col-sm-10">@Model.Name</dd>
+
+        <dt class="col-sm-2">Units</dt>
+        <dd class="col-sm-10">@Model.HouseUnits?.Count ?? 0</dd>
+    </dl>
+
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</div>

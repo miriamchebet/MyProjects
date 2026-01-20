@@ -1,0 +1,49 @@
+﻿@* Security Sidebar Layout *@
+@if (User.IsInRole("Security"))
+{
+    <aside class="main-sidebar sidebar-dark-primary elevation-4">
+        <!-- Brand -->
+        <a class="brand-link text-center text-decoration-none">
+            <span class="brand-text font-weight-light">Security</span>
+        </a>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <nav class="mt-2">
+                <ul class="nav nav-pills nav-sidebar flex-column">
+                    <!-- Dashboard Link -->
+                    <li class="nav-item">
+                        <a asp-area="Security" asp-controller="Dashboard" asp-action="Index" class="nav-link">
+                            <i class="fa fa-home nav-icon"></i>
+                            <p>Dashboard</p>
+                        </a>
+                    </li>
+
+                    <!-- Visitor Log -->
+                    <li class="nav-item">
+                        <a href="/Estate/Visits/Index" class="nav-link">
+                            <i class="fa fa-user-check nav-icon"></i>
+                            <p>Visitor Log</p>
+                        </a>
+                    </li>
+
+                    <!-- Verify Residents -->
+                    <li class="nav-item">
+                        <a href="/Estate/Residents/Index" class="nav-link">
+                            <i class="fa fa-user-shield nav-icon"></i>
+                            <p>Verify Residents</p>
+                        </a>
+                    </li>
+
+                    @* <!-- Logout -->
+                    <li class="nav-item">
+                        <a href="/Identity/Account/Login" class="nav-link bg-light text-left">
+                            <i class="fa fa-sign-out-alt nav-icon"></i> Logout
+                        </a>
+                    </li> *@
+
+                </ul>
+            </nav>
+        </div>
+    </aside>
+}

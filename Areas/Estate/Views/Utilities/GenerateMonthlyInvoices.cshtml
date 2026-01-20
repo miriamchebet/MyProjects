@@ -1,0 +1,156 @@
+﻿@{
+    ViewData["Title"] = "Generate Monthly Invoices";
+    var currentMonth = (DateTime)ViewBag.CurrentMonth;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-file-invoice-dollar"></i> Generate Monthly Invoices
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>How it works:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>Select the billing month and year</li>
+                            <li>System will create ONE invoice per unit</li>
+                            <li>Each invoice includes: Rent + All unpaid utilities</li>
+                            <li>Units with existing invoices for the selected month will be skipped</li>
+                        </ul>
+                    </div>
+
+                    <form asp-action="GenerateMonthlyInvoices" method="post" onsubmit="return confirmGeneration()">
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="month" class="form-label">Select Month</label>
+                                <select name="month" id="month" class="form-select" required>
+                                    <option value="1" selected="@(currentMonth.Month == 1)">January</option>
+                                    <option value="2" selected="@(currentMonth.Month == 2)">February</option>
+                                    <option value="3" selected="@(currentMonth.Month == 3)">March</option>
+                                    <option value="4" selected="@(currentMonth.Month == 4)">April</option>
+                                    <option value="5" selected="@(currentMonth.Month == 5)">May</option>
+                                    <option value="6" selected="@(currentMonth.Month == 6)">June</option>
+                                    <option value="7" selected="@(currentMonth.Month == 7)">July</option>
+                                    <option value="8" selected="@(currentMonth.Month == 8)">August</option>
+                                    <option value="9" selected="@(currentMonth.Month == 9)">September</option>
+                                    <option value="10" selected="@(currentMonth.Month == 10)">October</option>
+                                    <option value="11" selected="@(currentMonth.Month == 11)">November</option>
+                                    <option value="12" selected="@(currentMonth.Month == 12)">December</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="year" class="form-label">Select Year</label>
+                                <select name="year" id="year" class="form-select" required>
+                                    @for (int y = currentMonth.Year - 1; y <= currentMonth.Year + 1; y++)
+                                    {
+                                        <option value="@y" selected="@(y == currentMonth.Year)">@y</option>
+                                    }
+                                    @for (int y = currentMonth.Year + 2; y <= currentMonth.Year + 5; y++)
+                                    {
+                                        <option value="@y">@y</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <h5 class="card-title">Preview</h5>
+                                <p class="mb-1">
+                                    <strong>Billing Period:</strong>
+                                    <span id="previewPeriod">@currentMonth.ToString("MMMM yyyy")</span>
+                                </p>
+                                <p class="mb-1">
+                                    <strong>Issue Date:</strong>
+                                    <span id="previewIssueDate">@currentMonth.ToString("dd MMM yyyy")</span>
+                                </p>
+                                <p class="mb-0">
+                                    <strong>Due Date:</strong>
+                                    <span id="previewDueDate">@currentMonth.AddDays(7).ToString("dd MMM yyyy")</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-cog"></i> Generate Invoices
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i> Important Notes
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>Only units with a monthly rent amount will receive invoices</li>
+                        <li>Utilities must be unpaid and not already attached to an invoice</li>
+                        <li>This action cannot be undone (invoices can only be deleted individually)</li>
+                        <li>Residents will be able to view and pay their invoices immediately</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const monthNames = ["January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"];
+
+    function updatePreview() {
+        const month = parseInt(document.getElementById('month').value);
+        const year = parseInt(document.getElementById('year').value);
+
+        const issueDate = new Date(year, month - 1, 1);
+        const dueDate = new Date(year, month - 1, 8);
+
+        document.getElementById('previewPeriod').textContent =
+            monthNames[month - 1] + ' ' + year;
+
+        document.getElementById('previewIssueDate').textContent =
+            issueDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+        document.getElementById('previewDueDate').textContent =
+            dueDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function confirmGeneration() {
+        const month = document.getElementById('month').selectedOptions[0].text;
+        const year = document.getElementById('year').value;
+
+        return confirm(`Are you sure you want to generate invoices for ${month} ${year}?\n\nThis will create invoices for all units with unpaid utilities.`);
+    }
+
+    // Update preview when selection changes
+    document.getElementById('month').addEventListener('change', updatePreview);
+    document.getElementById('year').addEventListener('change', updatePreview);
+</script>
+
+<style>
+    .card {
+        border: none;
+        border-radius: 10px;
+    }
+
+    .card-header {
+        border-radius: 10px 10px 0 0 !important;
+    }
+
+    .form-select, .btn {
+        border-radius: 8px;
+    }
+</style>

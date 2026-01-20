@@ -1,0 +1,14 @@
+﻿@model EMS.Models.Accounts.Invoice
+
+<h4>Invoice Details</h4>
+
+<table class="table table-sm">
+    <tr><th>Invoice #</th><td>@Model.InvoiceNumber</td></tr>
+    <tr><th>Category</th><td>@Model.Category</td></tr>
+    <tr><th>Amount</th><td>@Model.Amount.ToString("N2")</td></tr>
+    <tr><th>Issue Date</th><td>@Model.IssueDate.ToShortDateString()</td></tr>
+    <tr><th>Due Date</th><td>@Model.DueDate.ToShortDateString()</td></tr>
+    <tr><th>Status</th><td>@(Model.IsPaid ? "Paid" : "Unpaid")</td></tr>
+</table>
+
+<a asp-action="Index" class="btn btn-secondary btn-sm">Back</a>

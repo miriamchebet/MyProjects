@@ -44,7 +44,8 @@ namespace EMS.Data.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<decimal>("Salary")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
 
                     b.HasKey("Id");
 
@@ -60,11 +61,16 @@ namespace EMS.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<decimal>("Amount")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<string>("Category")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime>("DueDate")
                         .HasColumnType("datetime2");
@@ -98,7 +104,8 @@ namespace EMS.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<decimal>("Amount")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<int>("Category")
                         .HasColumnType("int");
@@ -132,7 +139,8 @@ namespace EMS.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<decimal>("Amount")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<int?>("EmployeeId")
                         .HasColumnType("int");
@@ -141,7 +149,6 @@ namespace EMS.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Method")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("PaymentDate")
@@ -188,7 +195,6 @@ namespace EMS.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("UserId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("UserName")
@@ -200,6 +206,64 @@ namespace EMS.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("AuditLogs");
+                });
+
+            modelBuilder.Entity("EMS.Models.Estate.Bills", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("DueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ResidentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResidentId");
+
+                    b.ToTable("Bills");
+                });
+
+            modelBuilder.Entity("EMS.Models.Estate.Block", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Blocks");
                 });
 
             modelBuilder.Entity("EMS.Models.Estate.Homeowner", b =>
@@ -250,15 +314,18 @@ namespace EMS.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Block")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("BlockId")
+                        .HasColumnType("int");
 
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<decimal>("MonthlyRent")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int?>("PrincipalResidentId")
                         .HasColumnType("int");
@@ -268,6 +335,8 @@ namespace EMS.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BlockId");
 
                     b.HasIndex("CreatedBy");
 
@@ -465,11 +534,9 @@ namespace EMS.Data.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("NationalId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PhoneNumber")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Relationship")
@@ -493,19 +560,34 @@ namespace EMS.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<decimal>("Amount")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<DateTime>("BillingDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<int>("HouseUnitId")
                         .HasColumnType("int");
+
+                    b.Property<int?>("InvoiceId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("HouseUnitId");
+
+                    b.HasIndex("InvoiceId");
 
                     b.ToTable("UtilityCharges");
                 });
@@ -882,11 +964,20 @@ namespace EMS.Data.Migrations
                 {
                     b.HasOne("EMS.Models.Admin.ApplicationUser", "User")
                         .WithMany()
-                        .HasForeignKey("UserId")
+                        .HasForeignKey("UserId");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("EMS.Models.Estate.Bills", b =>
+                {
+                    b.HasOne("EMS.Models.Estate.Resident", "Resident")
+                        .WithMany()
+                        .HasForeignKey("ResidentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("User");
+                    b.Navigation("Resident");
                 });
 
             modelBuilder.Entity("EMS.Models.Estate.Homeowner", b =>
@@ -900,6 +991,12 @@ namespace EMS.Data.Migrations
 
             modelBuilder.Entity("EMS.Models.Estate.HouseUnit", b =>
                 {
+                    b.HasOne("EMS.Models.Estate.Block", "Blocks")
+                        .WithMany("HouseUnits")
+                        .HasForeignKey("BlockId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("EMS.Models.Admin.ApplicationUser", "AppUser")
                         .WithMany()
                         .HasForeignKey("CreatedBy");
@@ -910,6 +1007,8 @@ namespace EMS.Data.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("AppUser");
+
+                    b.Navigation("Blocks");
 
                     b.Navigation("PrincipalResident");
                 });
@@ -993,6 +1092,24 @@ namespace EMS.Data.Migrations
                     b.Navigation("HouseUnit");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("EMS.Models.Estate.UtilityCharge", b =>
+                {
+                    b.HasOne("EMS.Models.Estate.HouseUnit", "HouseUnit")
+                        .WithMany()
+                        .HasForeignKey("HouseUnitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EMS.Models.Accounts.Invoice", "Invoice")
+                        .WithMany("UtilityCharges")
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("HouseUnit");
+
+                    b.Navigation("Invoice");
                 });
 
             modelBuilder.Entity("EMS.Models.Estate.Vehicle", b =>
@@ -1098,6 +1215,13 @@ namespace EMS.Data.Migrations
             modelBuilder.Entity("EMS.Models.Accounts.Invoice", b =>
                 {
                     b.Navigation("Payments");
+
+                    b.Navigation("UtilityCharges");
+                });
+
+            modelBuilder.Entity("EMS.Models.Estate.Block", b =>
+                {
+                    b.Navigation("HouseUnits");
                 });
 
             modelBuilder.Entity("EMS.Models.Estate.Homeowner", b =>

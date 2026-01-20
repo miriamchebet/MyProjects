@@ -40,6 +40,16 @@ namespace EMS.Services
             await _context.SaveChangesAsync();
         }
 
+        public Task LogAsync(string v1, string v2)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task LogAsync(string v1, string v2, string? name)
+        {
+            throw new NotImplementedException();
+        }
+
         public async Task LogEntityChangesAsync(ApplicationDbContext context)
         {
             var user = _httpContextAccessor.HttpContext?.User;

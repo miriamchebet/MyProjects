@@ -1,79 +1,93 @@
 ﻿@model EMS.Models.Estate.Visit
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit Visit";
 }
 
-<h1>Edit</h1>
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-edit me-2"></i> Edit Visit</h5>
+        </div>
 
-<h4>Visit</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
-            <div class="form-group">
-                <label asp-for="VisitorName" class="control-label"></label>
-                <input asp-for="VisitorName" class="form-control" />
-                <span asp-validation-for="VisitorName" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="NationalId" class="control-label"></label>
-                <input asp-for="NationalId" class="form-control" />
-                <span asp-validation-for="NationalId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="PhoneNumber" class="control-label"></label>
-                <input asp-for="PhoneNumber" class="form-control" />
-                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="VehicleRegistrationNo" class="control-label"></label>
-                <input asp-for="VehicleRegistrationNo" class="form-control" />
-                <span asp-validation-for="VehicleRegistrationNo" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="ReasonForVisit" class="control-label"></label>
-                <input asp-for="ReasonForVisit" class="form-control" />
-                <span asp-validation-for="ReasonForVisit" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="TimeIn" class="control-label"></label>
-                <input asp-for="TimeIn" class="form-control" />
-                <span asp-validation-for="TimeIn" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="TimeOut" class="control-label"></label>
-                <input asp-for="TimeOut" class="form-control" />
-                <span asp-validation-for="TimeOut" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="HouseUnitId" class="control-label"></label>
-                <select asp-for="HouseUnitId" class="form-control" asp-items="ViewBag.HouseUnitId"></select>
-                <span asp-validation-for="HouseUnitId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="VisitedResidentId" class="control-label"></label>
-                <select asp-for="VisitedResidentId" class="form-control" asp-items="ViewBag.VisitedResidentId"></select>
-                <span asp-validation-for="VisitedResidentId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="CreatedBy" class="control-label"></label>
-                <select asp-for="CreatedBy" class="form-control" asp-items="ViewBag.CreatedBy"></select>
-                <span asp-validation-for="CreatedBy" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+        <div class="card-body">
+            <form asp-action="Edit">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <input type="hidden" asp-for="Id" />
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="VisitorName" class="form-label fw-semibold"></label>
+                        <input asp-for="VisitorName" class="form-control form-control-sm" />
+                        <span asp-validation-for="VisitorName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="NationalId" class="form-label fw-semibold"></label>
+                        <input asp-for="NationalId" class="form-control form-control-sm" />
+                        <span asp-validation-for="NationalId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PhoneNumber" class="form-label fw-semibold"></label>
+                        <input asp-for="PhoneNumber" class="form-control form-control-sm" />
+                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="VehicleRegistrationNo" class="form-label fw-semibold"></label>
+                        <input asp-for="VehicleRegistrationNo" class="form-control form-control-sm" />
+                        <span asp-validation-for="VehicleRegistrationNo" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ReasonForVisit" class="form-label fw-semibold"></label>
+                        <input asp-for="ReasonForVisit" class="form-control form-control-sm" />
+                        <span asp-validation-for="ReasonForVisit" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="HouseUnitId" class="form-label fw-semibold"></label>
+                        <select asp-for="HouseUnitId" class="form-select form-select-sm" asp-items="ViewBag.HouseUnitId"></select>
+                        <span asp-validation-for="HouseUnitId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="VisitedResidentId" class="form-label fw-semibold"></label>
+                        <select asp-for="VisitedResidentId" class="form-select form-select-sm" asp-items="ViewBag.VisitedResidentId"></select>
+                        <span asp-validation-for="VisitedResidentId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="TimeIn" class="form-label fw-semibold"></label>
+                        <input asp-for="TimeIn" class="form-control form-control-sm" type="datetime-local" />
+                        <span asp-validation-for="TimeIn" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="TimeOut" class="form-label fw-semibold"></label>
+                        <input asp-for="TimeOut" class="form-control form-control-sm" type="datetime-local" />
+                        <span asp-validation-for="TimeOut" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="text-end mt-4">
+                    <button type="submit" class="btn btn-sm btn-success me-2">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                    <a asp-action="Index" class="btn btn-sm btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to List
+                    </a>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }

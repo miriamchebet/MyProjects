@@ -1,0 +1,15 @@
+﻿@{
+    ViewData["Title"] = "Pay with M-Pesa";
+}
+
+<h2>M-Pesa Payment</h2>
+
+<form method="post" asp-action="ProcessMpesa">
+    <label>Phone Number</label>
+    <input type="text" name="phone" class="form-control" required />
+
+    <label>Amount</label>
+    <input type="number" name="amount" class="form-control" required />
+
+    <button type="submit" class="btn btn-success mt-3">Pay Now</button>
+</form>

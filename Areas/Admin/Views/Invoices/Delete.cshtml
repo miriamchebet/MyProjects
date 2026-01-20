@@ -1,0 +1,28 @@
+﻿@model EMS.Models.Accounts.Invoice
+
+@{
+    ViewData["Title"] = "Delete Invoice";
+}
+
+<h2 class="text-danger mb-4">Delete Invoice</h2>
+
+<div class="card shadow-sm p-4">
+    <h5>Are you sure you want to delete this invoice?</h5>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">Invoice #</dt>
+        <dd class="col-sm-9">@Model.InvoiceNumber</dd>
+
+        <dt class="col-sm-3">Amount</dt>
+        <dd class="col-sm-9">@Model.Amount.ToString("C")</dd>
+
+        <dt class="col-sm-3">House Unit</dt>
+        <dd class="col-sm-9">@Model.HouseUnit?.UnitNumber</dd>
+    </dl>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Delete</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>

@@ -1,0 +1,83 @@
+﻿@using EMS.Models.Accounts
+@model IEnumerable<Invoice>
+
+@{
+    ViewData["Title"] = "My Invoices";
+    bool showPayButton = ViewBag.ShowPayButton ?? false;
+}
+
+<h3>My Unpaid Invoices</h3>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-success">
+        You have no unpaid invoices 🎉
+    </div>
+}
+else
+{
+    <table class="table table-bordered table-striped mt-3">
+        <thead class="table-light">
+            <tr>
+                <th>#</th>
+                <th>Invoice #</th>
+                <th>Billing Month</th>
+                <th>Total Amount</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th style="width:220px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Count(); i++)
+            {
+                var invoice = Model.ElementAt(i);
+                <tr class="@(invoice.IsPaid ? "" : "table-warning")">
+                    <td>@(i + 1)</td>
+                    <td>@invoice.InvoiceNumber</td>
+                    <td>@invoice.IssueDate.ToString("MMMM yyyy")</td>
+                    <td>@invoice.Amount.ToString("C")</td>
+                    <td>@invoice.DueDate.ToString("dd MMM yyyy")</td>
+                    <td>
+                        @if (invoice.IsPaid)
+                        {
+                            <span class="badge bg-success">Paid</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-area="Estate"
+                           asp-controller="Invoices"
+                           asp-action="Details"
+                           asp-route-id="@invoice.Id"
+                           class="btn btn-outline-secondary btn-sm">
+                            View
+                        </a>
+
+                        <a asp-area="Estate"
+                           asp-controller="Invoices"
+                           asp-action="Download"
+                           asp-route-id="@invoice.Id"
+                           class="btn btn-outline-dark btn-sm">
+                            Download
+                        </a>
+
+                        @if (!invoice.IsPaid && showPayButton)
+                        {
+                            <a asp-area="Estate"
+                               asp-controller="Invoices"
+                               asp-action="Pay"
+                               asp-route-id="@invoice.Id"
+                               class="btn btn-primary btn-sm">
+                                Pay
+                            </a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

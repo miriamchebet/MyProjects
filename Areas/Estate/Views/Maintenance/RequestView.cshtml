@@ -1,0 +1,27 @@
+﻿@model List<Dictionary<string,string>>
+
+<h2>Your Maintenance Requests</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>House</th>
+            <th>Description</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (Model != null)
+        {
+            foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r["House"]</td>
+                    <td>@r["Description"]</td>
+                    <td><strong>@r["Status"]</strong></td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

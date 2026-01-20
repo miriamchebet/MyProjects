@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using EMS.Models.Estate;
+using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 namespace EMS.Models.Accounts;
 public class Employee
@@ -16,6 +18,7 @@ public class Employee
     public DateTime HireDate { get; set; }
 
     [DataType(DataType.Currency)]
+    [Precision(18, 4)]
     public decimal Salary { get; set; }
 
     public ICollection<Payment> Payments { get; set; }

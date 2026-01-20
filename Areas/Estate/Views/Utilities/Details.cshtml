@@ -1,0 +1,44 @@
+﻿@model EMS.Models.Estate.UtilityCharge
+
+@{
+    ViewData["Title"] = "Utility Details";
+}
+
+<h2>Utility Details</h2>
+
+<div class="card shadow-sm p-3 mb-3">
+    <dl class="row">
+        <dt class="col-sm-3">ID</dt>
+        <dd class="col-sm-9">@Model.Id</dd>
+
+        <dt class="col-sm-3">Type</dt>
+        <dd class="col-sm-9">@Model.Type</dd>
+
+        <dt class="col-sm-3">House Unit</dt>
+        <dd class="col-sm-9">@Model.HouseUnit?.UnitNumber </dd>
+
+        <dt class="col-sm-3">Amount</dt>
+        <dd class="col-sm-9">@Model.Amount.ToString("C")</dd>
+
+        <dt class="col-sm-3">Billing Date</dt>
+        <dd class="col-sm-9">@Model.BillingDate.ToString("dd MMM yyyy") </dd>
+
+        <dt class="col-sm-3">Paid</dt>
+        <dd class="col-sm-9">
+            @if (Model.IsPaid)
+            {
+                <span class="text-success">Yes</span>
+            }
+            else
+            {
+                <span class="text-danger">No</span>
+            }
+        </dd>
+    </dl>
+</div>
+
+<div class="mt-3">
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-primary">Delete</a>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</div>

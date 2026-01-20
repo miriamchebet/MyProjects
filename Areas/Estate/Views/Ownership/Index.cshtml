@@ -54,9 +54,12 @@
                                     @Html.DisplayFor(modelItem => item.IsOccupant)
                                 </td>
                                 <td>
-                                    @Html.ActionLink("Edit", "Edit","Ownership", new {ho=item.HomeownerId,hu=item.HouseUnitId },null) |
-                                    @Html.ActionLink("Details", "Details", new { /* id=item.PrimaryKey */ }) |
-                                    @Html.ActionLink("Delete", "Delete", new { /* id=item.PrimaryKey */ })
+                                    @Html.ActionLink("Edit", "Edit", "Ownership",
+                                    new { area = "Estate", ho = item.HomeownerId, hu = item.HouseUnitId }, null) |
+                                    @Html.ActionLink("Details", "Details", "Ownership",
+                                    new { area = "Estate",ho = item.HomeownerId, hu = item.HouseUnitId })   |
+                                    @Html.ActionLink("Delete", "Delete", "Ownership", 
+                                    new { area ="Estate",id = item.HomeownerId })
                                 </td>
                             </tr>
                         }

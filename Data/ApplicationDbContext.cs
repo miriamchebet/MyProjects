@@ -10,6 +10,8 @@ namespace EMS.Data
 {    
     public class ApplicationDbContext : IdentityDbContext
     {
+        //internal readonly object HouseUnit;
+
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
         {
@@ -31,6 +33,9 @@ namespace EMS.Data
         public DbSet<Payment> Payments { get; set; }
         public DbSet<UtilityCharge> UtilityCharges { get; set; }
         public DbSet<AuditLog> AuditLogs { get; set; }
+        public DbSet<Block> Blocks { get; set; }
+        public DbSet<Bills> Bills { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -56,11 +61,25 @@ namespace EMS.Data
             .WithMany(hh => hh.Documents)
             .HasForeignKey(d => new { d.HomeownerId, d.HouseUnitId });
 
+            modelBuilder.Entity<Block>()
+               .HasMany(b => b.HouseUnits)
+               .WithOne(u => u.Blocks)
+               .HasForeignKey(u => u.BlockId);
+
+
             modelBuilder.Entity<HouseUnit>()
                 .HasOne(u => u.PrincipalResident)
                 .WithMany() // not reverse-nav
                 .HasForeignKey(u => u.PrincipalResidentId)
                 .OnDelete(DeleteBehavior.SetNull); // if resident is deleted, clear FK
+
+            modelBuilder.Entity<Invoice>()
+     .HasMany(i => i.UtilityCharges)   
+     .WithOne(u => u.Invoice)          
+     .HasForeignKey(u => u.InvoiceId)
+      .OnDelete(DeleteBehavior.Restrict); 
+     //.OnDelete(DeleteBehavior.Cascade); 
+
         }
     }
 

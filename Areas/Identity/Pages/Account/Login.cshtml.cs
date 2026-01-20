@@ -125,10 +125,10 @@ namespace EMS.Areas.Identity.Pages.Account
 
                     if (roles.Contains("Admin"))
                         return LocalRedirect("/Admin/Dashboard");
-                    if (roles.Contains("EstateManager"))
-                        return LocalRedirect("/EstateManager/Dashboard");
-                    if (roles.Contains("Tenant"))
-                        return LocalRedirect("/Tenant/Dashboard");
+                    if (roles.Contains("Security"))
+                        return LocalRedirect("/Security/Visits");
+                    if (roles.Contains("Resident"))
+                        return LocalRedirect("/Estate/Residents");
 
                     return RedirectToPage("./Index"); // Fallback
                 }

@@ -20,6 +20,12 @@ namespace EMS.Models.Admin
         {
             get { return FirstName + " " + LastName; }
         }
+
+        //public string FullName { get; internal set; }
+        //public bool IsActive { get; internal set; }
+
+        //public object FullName { get; internal set; }
+
         public enum UserType
         {
             Admin = 1, Doctor, Patient

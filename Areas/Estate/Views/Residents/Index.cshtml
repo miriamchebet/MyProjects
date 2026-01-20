@@ -1,75 +1,79 @@
-﻿@model IEnumerable<EMS.Models.Estate.Resident>
+﻿
+@model IEnumerable<EMS.Models.Estate.HouseUnit>
 
 @{
-    ViewData["Title"] = "House Residents";
+    ViewData["Title"] = "Residents by Unit";
 }
 
-<div class="row">
-    <div class="col-md-12">
-        <div class="card mb-4">
-            <div class="card-header">
-                <h3 class="card-title">@ViewData["Title"]</h3>
-                <a asp-action="Create" asp-route-id="@ViewBag.Id" class="btn btn-primary btn-sm float-right"><i class="fas fa-plus"></i> Add Resident</a>
+<div class="card shadow-sm p-3">
+    @* <h3 class="text-primary mb-3">Residents by Unit</h3> *@
+
+    @foreach (var unit in Model)
+    {
+        <div class="border rounded p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="m-0 fw-bold text-primary">🏠 Unit @unit.UnitNumber</h5>
+
+                <a asp-action="Create"
+                   asp-route-houseUnitId="@unit.Id"
+                   class="btn btn-sm btn-primary">
+                    + Add Resident
+                </a>
             </div>
 
-            <div class="card-body">
-                <table class="table table-bordered">
-                    <thead>
+            @if (unit.Residents != null && unit.Residents.Any())
+            {
+                <table class="table table-sm table-hover mb-2">
+                    <thead class="table-light">
                         <tr>
-                            <th>
-                                @Html.DisplayNameFor(model => model.FullName)
-                            </th>
-                            <th>
-                                @Html.DisplayNameFor(model => model.Relationship)
-                            </th>
-                            <th>
-                                @Html.DisplayNameFor(model => model.PhoneNumber)
-                            </th>
-                            
-                            <th>
-                                @Html.DisplayNameFor(model => model.IsPrincipal)
-                            </th>
-                            
-                            <th></th>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Relation</th>
+                            <th class="text-end">Actions</th>
                         </tr>
                     </thead>
+
                     <tbody>
-                        @foreach (var item in Model)
+                        @{
+                            var i = 1;
+                        }
+                        @foreach (var r in unit.Residents)
                         {
                             <tr>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.FullName)
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Relationship)
-                                </td>                                
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.PhoneNumber)
-                                </td>                                
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.IsPrincipal)
-                                </td>                                
-                                <td>
-                                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                                    <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                                <td>@i</td>
+                                <td>@r.FullName</td>
+                                <td>@r.PhoneNumber</td>
+                                <td>@r.Relationship</td>
+                                <td class="text-end">
+                                    <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-info">Details</a>
+                                    <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-warning">Edit</a>
                                 </td>
                             </tr>
+                            i++;
                         }
                     </tbody>
                 </table>
-
-            </div>
-            <!-- /.card-body -->
-            <div class="card-footer clearfix">
-                <ul class="pagination pagination-sm m-0 float-end">
-                    <li class="page-item"><a class="page-link" href="#">&laquo;</a></li>
-                    <li class="page-item"><a class="page-link" href="#">1</a></li>
-                    <li class="page-item"><a class="page-link" href="#">2</a></li>
-                    <li class="page-item"><a class="page-link" href="#">3</a></li>
-                    <li class="page-item"><a class="page-link" href="#">&raquo;</a></li>
-                </ul>
-            </div>
+            }
+            else
+            {
+                <div class="alert alert-light py-2 m-0">No residents found.</div>
+            }
         </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning mt-2">No units found.</div>
+    }
+
+    <div class="text-end mt-3">
+        @* <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+            ⬅ Back
+        </a> *@
+        @* <a asp-action="Index" asp-controller="Residents" class="btn btn-outline-primary">
+            <i class="fas fa-arrow-left"></i> Back 
+        </a> *@
     </div>
 </div>
+

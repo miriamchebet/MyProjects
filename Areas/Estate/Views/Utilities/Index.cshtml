@@ -1,0 +1,144 @@
+﻿@model EMS.Models.ViewModels.UtilitiesIndexViewModel
+
+@{
+    ViewData["Title"] = "Utilities";
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2>@(isAdmin ? "All Utilities" : "My Utilities")</h2>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (isAdmin)
+    {
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Add New Utility
+                </a>
+                <a asp-action="GenerateMonthlyInvoices" class="btn btn-outline-primary ms-2"
+                   onclick="return confirm('Generate monthly invoices for all occupied units?')">
+                    <i class="bi bi-receipt"></i> Generate Monthly Invoices
+                </a>
+            </div>
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-body">
+            @if (Model.AdminUtilities != null && Model.AdminUtilities.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                @if (isAdmin)
+                                {
+                                    <th>Unit</th>
+                                }
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Amount (KES)</th>
+                                <th>Billing Period</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var utility in Model.AdminUtilities)
+                            {
+                                <tr class="@(Model.HighlightId == utility.Id ? "table-success" : "")">
+                                    @if (isAdmin)
+                                    {
+                                        <td>@utility.HouseUnit?.UnitNumber</td>
+                                    }
+                                    <td>
+                                        <strong>@utility.Type</strong>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(utility.Description))
+                                        {
+                                            <span>@utility.Description</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>@utility.Amount.ToString("N2")</td>
+                                    <td>@utility.BillingDate.ToString("MMMM yyyy")</td>
+                                    <td>
+                                        @if (utility.IsPaid)
+                                        {
+                                            <span class="badge bg-success">Paid</span>
+                                        }
+                                        else if (utility.InvoiceId.HasValue)
+                                        {
+                                            <span class="badge bg-warning">Invoiced</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Pending</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@utility.Id"
+                                           class="btn btn-sm btn-info">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+
+                                        @if (isAdmin && !utility.InvoiceId.HasValue)
+                                        {
+                                            <a asp-action="Edit" asp-route-id="@utility.Id"
+                                               class="btn btn-sm btn-warning">
+                                                <i class="bi bi-pencil"></i> Edit
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@utility.Id"
+                                               class="btn btn-sm btn-danger">
+                                                <i class="bi bi-trash"></i> Delete
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> No unpaid utilities found.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-dismiss success messages after 5 seconds
+        setTimeout(function() {
+            $('.alert-success').fadeOut('slow');
+        }, 5000);
+    </script>
+}

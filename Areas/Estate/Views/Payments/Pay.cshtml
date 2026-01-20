@@ -1,0 +1,26 @@
+﻿@model EMS.Models.Estate.UtilityCharge
+@{
+    ViewData["Title"] = "Pay Utility";
+    var utility = ViewBag.Utility as EMS.Models.Estate.UtilityCharge;
+}
+
+<div class="container mt-4">
+    <h3>Pay Utility</h3>
+    <div class="card p-3">
+        <p><strong>Type:</strong> @utility.Type</p>
+        <p><strong>Unit:</strong> @utility.HouseUnit?.UnitNumber</p>
+        <p><strong>Amount:</strong> @utility.Amount.ToString("C")</p>
+        <p><strong>Billing Date:</strong> @utility.BillingDate</p>
+
+
+        @* <button class="btn btn-success">Proceed to Pay</button> *@
+        <button class="btn btn-success" onclick="window.location.href='@Url.Action("PaymentOptions", "Utilities")'">
+            Proceed to Pay
+        </button>
+
+        <a asp-area="Estate" asp-controller="Utilities" asp-action="MyUtilities" class="btn btn-secondary">
+            Cancel
+        </a>
+
+    </div>
+</div>
